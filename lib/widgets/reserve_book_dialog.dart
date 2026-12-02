@@ -7,10 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class ReserveBookDialog extends StatefulWidget {
   final String bookId;
 
-  const ReserveBookDialog({
-    Key? key,
-    required this.bookId,
-  }) : super(key: key);
+  const ReserveBookDialog({Key? key, required this.bookId}) : super(key: key);
 
   @override
   ReserveBookDialogState createState() => ReserveBookDialogState();
@@ -49,13 +46,10 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
     var accounts = libraryCardRepository.accounts;
     if (accounts.isEmpty) {
       return AlertDialog(
-        title: const Row(
-          children: [
-            Text("Pas de carte"),
-          ],
-        ),
+        title: const Row(children: [Text("Pas de carte")]),
         content: const Text(
-            "Vous devez ajouter une carte pour pouvoir effectuer une réservation"),
+          "Vous devez ajouter une carte pour pouvoir effectuer une réservation",
+        ),
         actions: <Widget>[
           TextButton(
             child: const Text('Fermer'),
@@ -68,11 +62,7 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
     }
     final formKey = GlobalKey<FormState>();
     return AlertDialog(
-      title: const Row(
-        children: [
-          Text("Réserver ce document"),
-        ],
-      ),
+      title: const Row(children: [Text("Réserver ce document")]),
       content: Form(
         key: formKey,
         child: Column(
@@ -80,16 +70,19 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text("Avec quel carte ? : ",
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              "Avec quel carte ? : ",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             DropdownButtonFormField<String>(
               focusColor: Colors.white,
               value: _account,
               //elevation: 5,
               style: const TextStyle(color: Colors.white),
               iconEnabledColor: Colors.black,
-              items:
-                  accounts.map<DropdownMenuItem<String>>((LibraryCard value) {
+              items: accounts.map<DropdownMenuItem<String>>((
+                LibraryCard value,
+              ) {
                 return DropdownMenuItem<String>(
                   value: value.login,
                   child: Text(
@@ -101,9 +94,10 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
               hint: const Text(
                 "Choisissez une carte",
                 style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500),
+                  color: Colors.black,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               onChanged: (String? value) {
                 setState(() {
@@ -117,16 +111,19 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
                 return null;
               },
             ),
-            const Text("Lieu de retrait : ",
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              "Lieu de retrait : ",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             DropdownButtonFormField<String>(
               focusColor: Colors.white,
               value: _lieu,
               //elevation: 5,
               style: const TextStyle(color: Colors.white),
               iconEnabledColor: Colors.black,
-              items: reservationChoices
-                  .map<DropdownMenuItem<String>>((ReservationChoices value) {
+              items: reservationChoices.map<DropdownMenuItem<String>>((
+                ReservationChoices value,
+              ) {
                 return DropdownMenuItem<String>(
                   value: value.code,
                   child: Text(
@@ -138,9 +135,10 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
               hint: const Text(
                 "Choisissez le lieu de retrait",
                 style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500),
+                  color: Colors.black,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               onChanged: (String? value) {
                 setState(() {
@@ -154,9 +152,7 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
                 return null;
               },
             ),
-            const SizedBox(
-              height: 15,
-            ),
+            const SizedBox(height: 15),
           ],
         ),
       ),
@@ -186,23 +182,32 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
       setState(() {
         _loading = true;
       });
-      bool reserved = await context
-          .read<LibraryCardRepository>()
-          .reserveBook(_account!, _lieu!, widget.bookId);
+      bool reserved = await context.read<LibraryCardRepository>().reserveBook(
+        _account!,
+        _lieu!,
+        widget.bookId,
+      );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        backgroundColor: reserved ? Colors.lightGreen : Colors.redAccent,
-        content: Text(reserved
-            ? "Document reservé, vous recevrez un mail lors qu'il sera disponible."
-            : "Il n'est pas possible de réserver ce document"),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: reserved ? Colors.lightGreen : Colors.redAccent,
+          content: Text(
+            reserved
+                ? "Document reservé, vous recevrez un mail lors qu'il sera disponible."
+                : "Il n'est pas possible de réserver ce document",
+          ),
+        ),
+      );
       Navigator.of(context).pop(reserved);
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        backgroundColor: Colors.redAccent,
-        content:
-            Text("""Il n'est pas possible de réserver ce document : $error"""),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.redAccent,
+          content: Text(
+            """Il n'est pas possible de réserver ce document : $error""",
+          ),
+        ),
+      );
       Navigator.of(context).pop(false);
     }
   }

@@ -5,7 +5,10 @@ DateTime? tryParseApiDate(String? value) {
   final m = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(value);
   if (m != null) {
     return DateTime(
-        int.parse(m.group(3)!), int.parse(m.group(2)!), int.parse(m.group(1)!));
+      int.parse(m.group(3)!),
+      int.parse(m.group(2)!),
+      int.parse(m.group(1)!),
+    );
   }
   return DateTime.tryParse(value);
 }

@@ -16,7 +16,9 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
   }
 
   FutureOr<void> onLoadDetailEvent(
-      LoadDetailEvent event, Emitter<DetailState> emit) async {
+    LoadDetailEvent event,
+    Emitter<DetailState> emit,
+  ) async {
     emit(DetailInProgress());
     BookDetail detail = await searchRepository.detail(event.id);
     emit(DetailSuccess(detail: detail));

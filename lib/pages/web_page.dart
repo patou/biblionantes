@@ -1,6 +1,6 @@
 // Web page flutter with inappwebview
 // Path: lib/pages/web_page.dart
-import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
@@ -19,13 +19,10 @@ class WebPageState extends State<WebPage> {
   final GlobalKey webViewKey = GlobalKey();
 
   InAppWebViewController? webViewController;
-  InAppWebViewGroupOptions options = InAppWebViewGroupOptions(
-      crossPlatform: InAppWebViewOptions(
-        mediaPlaybackRequiresUserGesture: false,
-      ),
-      android: AndroidInAppWebViewOptions(
-        useHybridComposition: true,
-      ));
+  InAppWebViewSettings settings = InAppWebViewSettings(
+    mediaPlaybackRequiresUserGesture: false,
+    useHybridComposition: true,
+  );
 
   @override
   void initState() {
@@ -49,8 +46,8 @@ class WebPageState extends State<WebPage> {
       ),
       body: InAppWebView(
         key: webViewKey,
-        initialUrlRequest: URLRequest(url: Uri.parse(widget.url)),
-        initialOptions: options,
+        initialUrlRequest: URLRequest(url: WebUri(widget.url)),
+        initialSettings: settings,
         onWebViewCreated: (controller) {
           webViewController = controller;
         },

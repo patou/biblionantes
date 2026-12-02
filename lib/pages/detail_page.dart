@@ -10,16 +10,16 @@ import 'package:intl/intl.dart';
 
 @RoutePage()
 class DetailPage extends StatelessWidget {
-  const DetailPage(
-      {@PathParam('id') required this.id,
-      @QueryParam('action') this.action,
-      @QueryParam('account') this.account,
-      @QueryParam('documentNumber') this.documentNumber,
-      @QueryParam('seqNo') this.seqNo,
-      @QueryParam('branchCode') this.branchCode,
-      @QueryParam('omnidexId') this.omnidexId,
-      Key? key})
-      : super(key: key);
+  const DetailPage({
+    @PathParam('id') required this.id,
+    @QueryParam('action') this.action,
+    @QueryParam('account') this.account,
+    @QueryParam('documentNumber') this.documentNumber,
+    @QueryParam('seqNo') this.seqNo,
+    @QueryParam('branchCode') this.branchCode,
+    @QueryParam('omnidexId') this.omnidexId,
+    Key? key,
+  }) : super(key: key);
 
   final String id;
   final String? action;
@@ -31,69 +31,54 @@ class DetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-        create: (context) => DetailBloc(searchRepository: context.read())
-          ..add(LoadDetailEvent(id)),
-        child: Scaffold(
-            appBar: AppBar(
-              title: const Text('Détail'),
-              centerTitle: true,
-            ),
-            body: BlocBuilder<DetailBloc, DetailState>(
-              buildWhen: (last, next) => last is! DetailSuccess,
-              builder: (context, state) {
-                if (state is DetailInProgress) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
-                if (state is DetailSuccess) {
-                  return DefaultTabController(
-                    length: 2,
-                    child: Column(
-                      children: [
-                        BookCard(
-                          book: state.detail.book,
-                          useBoxShadow: false,
-                        ),
-                        BookAction(
-                            id: id,
-                            action: action,
-                            account: account,
-                            documentNumber: documentNumber,
-                            seqNo: seqNo,
-                            branchCode: branchCode,
-                            omnidexId: omnidexId,
-                            context: context),
-                        const TabBar(
-                          labelColor: Colors.blue,
-                          tabs: [
-                            Tab(
-                              icon: Icon(Icons.map),
-                              text: "Où le trouver ?",
-                            ),
-                            Tab(
-                              icon: Icon(Icons.more),
-                              text: "En savoir plus",
-                            ),
-                          ],
-                        ),
-                        Flexible(
-                          child: TabBarView(
-                            children: [
-                              StockList(),
-                              const DetailMoreList(),
-                            ],
-                          ),
-                        ),
+      create: (context) =>
+          DetailBloc(searchRepository: context.read())
+            ..add(LoadDetailEvent(id)),
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Détail'), centerTitle: true),
+        body: BlocBuilder<DetailBloc, DetailState>(
+          buildWhen: (last, next) => last is! DetailSuccess,
+          builder: (context, state) {
+            if (state is DetailInProgress) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state is DetailSuccess) {
+              return DefaultTabController(
+                length: 2,
+                child: Column(
+                  children: [
+                    BookCard(book: state.detail.book, useBoxShadow: false),
+                    BookAction(
+                      id: id,
+                      action: action,
+                      account: account,
+                      documentNumber: documentNumber,
+                      seqNo: seqNo,
+                      branchCode: branchCode,
+                      omnidexId: omnidexId,
+                      context: context,
+                    ),
+                    const TabBar(
+                      labelColor: Colors.blue,
+                      tabs: [
+                        Tab(icon: Icon(Icons.map), text: "Où le trouver ?"),
+                        Tab(icon: Icon(Icons.more), text: "En savoir plus"),
                       ],
                     ),
-                  );
-                }
-                return const Center(
-                  child: Text('An error occurred'),
-                );
-              },
-            )));
+                    Flexible(
+                      child: TabBarView(
+                        children: [StockList(), const DetailMoreList()],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return const Center(child: Text('An error occurred'));
+          },
+        ),
+      ),
+    );
   }
 }
 
@@ -164,12 +149,16 @@ class BookActionState extends State<BookAction> {
                 .read<LibraryCardRepository>()
                 .renewBook(account!, widget.documentNumber!);
             if (!mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              backgroundColor: renewed ? Colors.lightGreen : Colors.redAccent,
-              content: Text(renewed
-                  ? "Emprunt renouvelé"
-                  : "Cet emprunt ne peut plus être renouvelé"),
-            ));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                backgroundColor: renewed ? Colors.lightGreen : Colors.redAccent,
+                content: Text(
+                  renewed
+                      ? "Emprunt renouvelé"
+                      : "Cet emprunt ne peut plus être renouvelé",
+                ),
+              ),
+            );
             setState(() {
               action = renewed ? "renewed" : "renew";
               account = null;
@@ -195,15 +184,25 @@ class BookActionState extends State<BookAction> {
             });
             bool canceled = await context
                 .read<LibraryCardRepository>()
-                .cancelReservationBook(account!, widget.seqNo!,
-                    widget.branchCode!, widget.omnidexId!);
+                .cancelReservationBook(
+                  account!,
+                  widget.seqNo!,
+                  widget.branchCode!,
+                  widget.omnidexId!,
+                );
             if (!mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              backgroundColor: canceled ? Colors.lightGreen : Colors.redAccent,
-              content: Text(canceled
-                  ? "Reservation annulé"
-                  : "Cette réservation ne peut plus être annulé"),
-            ));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                backgroundColor: canceled
+                    ? Colors.lightGreen
+                    : Colors.redAccent,
+                content: Text(
+                  canceled
+                      ? "Reservation annulé"
+                      : "Cette réservation ne peut plus être annulé",
+                ),
+              ),
+            );
             setState(() {
               action = canceled ? "canceled" : "cancel";
               account = null;
@@ -232,15 +231,10 @@ class BookActionState extends State<BookAction> {
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.all(8.0),
-          child: const ElevatedButton(
-            onPressed: null,
-            child: Text('Annulé'),
-          ),
+          child: const ElevatedButton(onPressed: null, child: Text('Annulé')),
         );
       default:
-        return const SizedBox(
-          height: 10,
-        );
+        return const SizedBox(height: 10);
     }
   }
 
@@ -261,38 +255,31 @@ class BookActionState extends State<BookAction> {
 
 class StockList extends StatelessWidget {
   final DateFormat dateFormat = DateFormat("dd/MM/yyyy");
-  StockList({
-    Key? key,
-  }) : super(key: key);
+  StockList({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       children: [
-        const Text(
-          'Exemplaires:',
-          style: TextStyle(fontSize: 16),
-        ),
+        const Text('Exemplaires:', style: TextStyle(fontSize: 16)),
         BlocBuilder<DetailBloc, DetailState>(
-            buildWhen: (last, next) =>
-                next is DetailSuccess && next.detail.stock.isNotEmpty,
-            builder: (context, state) {
-              if (state is DetailSuccess) {
-                if (state.detail.stock.isEmpty) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
+          buildWhen: (last, next) =>
+              next is DetailSuccess && next.detail.stock.isNotEmpty,
+          builder: (context, state) {
+            if (state is DetailSuccess) {
+              if (state.detail.stock.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-                return Column(children: [
+              return Column(
+                children: [
                   for (var element in state.detail.stock)
                     ListTile(
-                      leading:
-                          Icon(stockIcon(element.stat, element.isReserved)),
-                      title: Text(element.branch),
-                      subtitle: Text(
-                        formatStatut(element),
+                      leading: Icon(
+                        stockIcon(element.stat, element.isReserved),
                       ),
+                      title: Text(element.branch),
+                      subtitle: Text(formatStatut(element)),
                       trailing: InkWell(
                         onTap: () => openModal(element, context),
                         child: const Padding(
@@ -301,12 +288,12 @@ class StockList extends StatelessWidget {
                         ),
                       ),
                     ),
-                ]);
-              }
-              return const Center(
-                child: Text("Une erreur est apparus"),
+                ],
               );
-            })
+            }
+            return const Center(child: Text("Une erreur est apparus"));
+          },
+        ),
       ],
     );
   }
@@ -346,26 +333,36 @@ class StockList extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text("Bibliothèque : ",
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              Text(element.branch),
-              const Text("Section : ",
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              Text(element.subloca),
-              const Text("Categorie : ",
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              Text(element.category),
-              const Text("Collection : ",
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              Text(element.collection),
-              const Text("Code du livre : ",
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              Text(element.callnumber),
-              const SizedBox(
-                height: 15,
+              const Text(
+                "Bibliothèque : ",
+                style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              Text(formatStatut(element),
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(element.branch),
+              const Text(
+                "Section : ",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(element.subloca),
+              const Text(
+                "Categorie : ",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(element.category),
+              const Text(
+                "Collection : ",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(element.collection),
+              const Text(
+                "Code du livre : ",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(element.callnumber),
+              const SizedBox(height: 15),
+              Text(
+                formatStatut(element),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ],
           ),
           actions: <Widget>[
@@ -383,47 +380,44 @@ class StockList extends StatelessWidget {
 }
 
 class DetailMoreList extends StatelessWidget {
-  const DetailMoreList({
-    Key? key,
-  }) : super(key: key);
+  const DetailMoreList({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<DetailBloc, DetailState>(
-        buildWhen: (last, next) =>
-            next is DetailSuccess && next.detail.details.isNotEmpty,
-        builder: (context, state) {
-          if (state is DetailSuccess) {
-            if (state.detail.details.isEmpty) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
-            }
-
-            return ListView.builder(
-                padding: const EdgeInsets.all(8),
-                itemCount: state.detail.details.length,
-                itemBuilder: (BuildContext context, int index) {
-                  var detail = state.detail.details[index];
-                  return detail.icon != null
-                      ? ListTile(
-                          title: Text(detail.value),
-                          subtitle: Text(detail.display),
-                          leading: Icon(detail.icon),
-                        )
-                      : Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(
-                            detail.value,
-                            textAlign: TextAlign.justify,
-                            softWrap: true,
-                            style: const TextStyle(fontSize: 16),
-                          ));
-                });
+      buildWhen: (last, next) =>
+          next is DetailSuccess && next.detail.details.isNotEmpty,
+      builder: (context, state) {
+        if (state is DetailSuccess) {
+          if (state.detail.details.isEmpty) {
+            return const Center(child: CircularProgressIndicator());
           }
-          return const Center(
-            child: Text("Une erreur est apparus"),
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(8),
+            itemCount: state.detail.details.length,
+            itemBuilder: (BuildContext context, int index) {
+              var detail = state.detail.details[index];
+              return detail.icon != null
+                  ? ListTile(
+                      title: Text(detail.value),
+                      subtitle: Text(detail.display),
+                      leading: Icon(detail.icon),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        detail.value,
+                        textAlign: TextAlign.justify,
+                        softWrap: true,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    );
+            },
           );
-        });
+        }
+        return const Center(child: Text("Une erreur est apparus"));
+      },
+    );
   }
 }

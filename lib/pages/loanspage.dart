@@ -26,9 +26,10 @@ class LoansPage extends StatelessWidget {
       bloc: event,
       builder: (buildContext, state) {
         return Scaffold(
-            appBar: buildAppBar(state, event),
-            floatingActionButton: buildFloatingActionButton(state, event),
-            body: buildBody(state, event, buildContext));
+          appBar: buildAppBar(state, event),
+          floatingActionButton: buildFloatingActionButton(state, event),
+          body: buildBody(state, event, buildContext),
+        );
       },
     );
   }
@@ -40,105 +41,108 @@ class LoansPage extends StatelessWidget {
         centerTitle: true,
         actions: [
           PopupMenuButton<LoansBookGroupBy>(
-              onSelected: (groupBy) {
-                event.add(ChangeGroupByLoansEvent(groupBy: groupBy));
-              },
-              icon: const Icon(Icons.sort),
-              itemBuilder: (BuildContext context) {
-                return <PopupMenuEntry<LoansBookGroupBy>>[
-                  const PopupMenuItem(
-                      child: const Text('Grouper les documents par :')),
-                  PopupMenuItem<LoansBookGroupBy>(
-                    value: LoansBookGroupBy.account,
-                    child: ListTile(
-                      leading: const Icon(Icons.card_membership),
-                      title: const Text('Carte de bibliothèque'),
-                      trailing: state.groupBy == LoansBookGroupBy.account
-                          ? const Icon(Icons.check_circle)
-                          : const Icon(Icons.circle_outlined),
-                    ),
+            onSelected: (groupBy) {
+              event.add(ChangeGroupByLoansEvent(groupBy: groupBy));
+            },
+            icon: const Icon(Icons.sort),
+            itemBuilder: (BuildContext context) {
+              return <PopupMenuEntry<LoansBookGroupBy>>[
+                const PopupMenuItem(
+                  child: const Text('Grouper les documents par :'),
+                ),
+                PopupMenuItem<LoansBookGroupBy>(
+                  value: LoansBookGroupBy.account,
+                  child: ListTile(
+                    leading: const Icon(Icons.card_membership),
+                    title: const Text('Carte de bibliothèque'),
+                    trailing: state.groupBy == LoansBookGroupBy.account
+                        ? const Icon(Icons.check_circle)
+                        : const Icon(Icons.circle_outlined),
                   ),
-                  PopupMenuItem<LoansBookGroupBy>(
-                    value: LoansBookGroupBy.returnDate,
-                    child: ListTile(
-                      leading: const Icon(Icons.date_range),
-                      title: const Text('Date de retour'),
-                      trailing: state.groupBy == LoansBookGroupBy.returnDate
-                          ? const Icon(Icons.check_circle)
-                          : const Icon(Icons.circle_outlined),
-                    ),
+                ),
+                PopupMenuItem<LoansBookGroupBy>(
+                  value: LoansBookGroupBy.returnDate,
+                  child: ListTile(
+                    leading: const Icon(Icons.date_range),
+                    title: const Text('Date de retour'),
+                    trailing: state.groupBy == LoansBookGroupBy.returnDate
+                        ? const Icon(Icons.check_circle)
+                        : const Icon(Icons.circle_outlined),
                   ),
-                ];
-              }),
+                ),
+              ];
+            },
+          ),
         ],
       );
     }
-    return AppBar(
-      title: const Text('Mes livres empruntés'),
-      centerTitle: true,
-    );
+    return AppBar(title: const Text('Mes livres empruntés'), centerTitle: true);
   }
 
   Widget buildBody(LoansState state, LoansBloc event, BuildContext context) {
     if (state is LoansInProgress) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     } else if (state is LoansList) {
       List<LoansBook> list = state.list;
       if (list.isEmpty) {
         return NoResultWidget(
-            noResultText: 'Aucun emprunt en cours',
-            retryButtonText: 'Rafraichir',
-            onRetry: () async {
-              event.add(LoadLoansEvent());
-            });
+          noResultText: 'Aucun emprunt en cours',
+          retryButtonText: 'Rafraichir',
+          onRetry: () async {
+            event.add(LoadLoansEvent());
+          },
+        );
       }
       return RefreshIndicator(
         onRefresh: () async {
           event.add(LoadLoansEvent());
         },
         child: GroupedListView<LoansBook, String>(
-            elements: list,
-            groupBy: groupBy(state.groupBy),
-            useStickyGroupSeparators: true,
-            physics: const AlwaysScrollableScrollPhysics(),
-            groupSeparatorBuilder: (String value) =>
-                buildGroupSeparator(value, state.groupBy),
-            itemBuilder: (c, element) {
-              return GestureDetector(
-                  onLongPress: () {
-                    event.add(
-                        SelectLoansEvent(documentId: element.documentNumber));
-                  },
-                  onTap: () {
-                    if (state.isSelectionMode) {
-                      event.add(
-                          SelectLoansEvent(documentId: element.documentNumber));
-                    } else {
-                      context.pushRoute(DetailRoute(
-                        id: element.id,
-                        action: element.renewable ? 'renew' : null,
-                        account: element.renewable ? element.login : null,
-                        documentNumber: element.documentNumber,
-                      ));
-                    }
-                  },
-                  child: BookCard(
-                    book: element,
-                    widget: LoansReturn(loansBook: element),
-                    isSelected: state.isSelected(element.documentNumber),
-                    isSelectedMode: state.isSelectionMode,
-                  ));
-            }),
+          elements: list,
+          groupBy: groupBy(state.groupBy),
+          useStickyGroupSeparators: true,
+          physics: const AlwaysScrollableScrollPhysics(),
+          groupSeparatorBuilder: (String value) =>
+              buildGroupSeparator(value, state.groupBy),
+          itemBuilder: (c, element) {
+            return GestureDetector(
+              onLongPress: () {
+                event.add(SelectLoansEvent(documentId: element.documentNumber));
+              },
+              onTap: () {
+                if (state.isSelectionMode) {
+                  event.add(
+                    SelectLoansEvent(documentId: element.documentNumber),
+                  );
+                } else {
+                  context.pushRoute(
+                    DetailRoute(
+                      id: element.id,
+                      action: element.renewable ? 'renew' : null,
+                      account: element.renewable ? element.login : null,
+                      documentNumber: element.documentNumber,
+                    ),
+                  );
+                }
+              },
+              child: BookCard(
+                book: element,
+                widget: LoansReturn(loansBook: element),
+                isSelected: state.isSelected(element.documentNumber),
+                isSelectedMode: state.isSelectionMode,
+              ),
+            );
+          },
+        ),
       );
     } else {
       return NoResultWidget(
-          noResultText: 'Une erreur est apparue',
-          retryButtonText: 'Ré-essayer',
-          onRetry: () async {
-            event.add(LoadLoansEvent());
-          });
+        noResultText: 'Une erreur est apparue',
+        retryButtonText: 'Ré-essayer',
+        onRetry: () async {
+          event.add(LoadLoansEvent());
+        },
+      );
     }
   }
 
@@ -161,8 +165,11 @@ class LoansPage extends StatelessWidget {
       child: Text(
         title,
         textAlign: TextAlign.center,
-        style:
-            TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color),
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
       ),
     );
   }
@@ -183,15 +190,19 @@ class LoansPage extends StatelessWidget {
     if (state is LoansList) {
       if (state.isSelectionMode) {
         return FloatingActionButton(
-            onPressed: () => event.add(QuitSelectionModeLoansEvent()),
-            child: Text(state.selectedFlag.values
+          onPressed: () => event.add(QuitSelectionModeLoansEvent()),
+          child: Text(
+            state.selectedFlag.values
                 .where((element) => element)
                 .length
-                .toString()));
+                .toString(),
+          ),
+        );
       } else {
         return FloatingActionButton(
-            onPressed: () => event.add(EnterSelectionModeLoansEvent()),
-            child: const Icon(Icons.library_add_check_outlined));
+          onPressed: () => event.add(EnterSelectionModeLoansEvent()),
+          child: const Icon(Icons.library_add_check_outlined),
+        );
       }
     }
     return null;
@@ -199,18 +210,16 @@ class LoansPage extends StatelessWidget {
 }
 
 class LoansReturn extends StatelessWidget {
-  const LoansReturn({
-    Key? key,
-    required this.loansBook,
-  }) : super(key: key);
+  const LoansReturn({Key? key, required this.loansBook}) : super(key: key);
 
   final LoansBook loansBook;
 
   @override
   Widget build(BuildContext context) {
     var color = Colors.black;
-    var dateDifferenceDays =
-        loansBook.returnDate.difference(DateTime.now()).inDays;
+    var dateDifferenceDays = loansBook.returnDate
+        .difference(DateTime.now())
+        .inDays;
     if (dateDifferenceDays <= 0) {
       color = Colors.redAccent;
     } else if (dateDifferenceDays <= 5) {
@@ -218,15 +227,19 @@ class LoansReturn extends StatelessWidget {
     }
     return ListTile(
       dense: true,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 1.0, vertical: 0.0),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 1.0,
+        vertical: 0.0,
+      ),
       visualDensity: const VisualDensity(horizontal: 0, vertical: -4.0),
       minVerticalPadding: 0,
       horizontalTitleGap: 0,
       textColor: color,
       leading: Icon(Icons.date_range, color: color),
-      title: Text(dateFormat.format(loansBook.returnDate) +
-          formatDaysLeft(dateDifferenceDays)),
+      title: Text(
+        dateFormat.format(loansBook.returnDate) +
+            formatDaysLeft(dateDifferenceDays),
+      ),
       subtitle: const Text("Date de retour"),
     );
   }

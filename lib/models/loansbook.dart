@@ -27,18 +27,21 @@ class LoansBook extends Book {
     String? imageURL,
     String? ark,
   }) : super(
-          id: id ?? toId(seqNo),
-          title: title,
-          creators: creators,
-          issueCaption: issueCaption,
-          localNumber: localNumber,
-          ark: ark,
-          type: type,
-          imageURL: imageURL,
-        );
+         id: id ?? toId(seqNo),
+         title: title,
+         creators: creators,
+         issueCaption: issueCaption,
+         localNumber: localNumber,
+         ark: ark,
+         type: type,
+         imageURL: imageURL,
+       );
 
   factory LoansBook.fromJson(
-      Map<String, dynamic> json, String account, String login) {
+    Map<String, dynamic> json,
+    String account,
+    String login,
+  ) {
     return LoansBook(
       seqNo: json['data']['seqNo'] as String,
       documentNumber: json['data']['documentNumber'],
@@ -100,8 +103,13 @@ class LoansBook extends Book {
   }
 
   @override
-  List<Object?> get props =>
-      [...super.props, account, returnDate, login, renewable];
+  List<Object?> get props => [
+    ...super.props,
+    account,
+    returnDate,
+    login,
+    renewable,
+  ];
 }
 
 /// On ne connais pas l'ID du document dans la liste des prêts et reservation seulement le seqNo.

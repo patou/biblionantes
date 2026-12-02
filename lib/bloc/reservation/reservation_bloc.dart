@@ -11,14 +11,16 @@ part 'reservations_state.dart';
 
 class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
   ReservationsBloc({required this.accountRepository})
-      : super(ReservationsInitial()) {
+    : super(ReservationsInitial()) {
     on<LoadReservationsEvent>(onLoadReservationsEvent);
   }
 
   final LibraryCardRepository accountRepository;
 
   FutureOr<void> onLoadReservationsEvent(
-      LoadReservationsEvent event, Emitter<ReservationsState> emit) async {
+    LoadReservationsEvent event,
+    Emitter<ReservationsState> emit,
+  ) async {
     try {
       emit(ReservationsInProgress());
       // On récupère la liste des prêts
@@ -31,8 +33,11 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
       print(error);
       print(stackTrace);
       emit(ResrvationsError(error.toString()));
-      await FirebaseCrashlytics.instance
-          .recordError(error, stackTrace, reason: 'onLoadReservationsEvent');
+      await FirebaseCrashlytics.instance.recordError(
+        error,
+        stackTrace,
+        reason: 'onLoadReservationsEvent',
+      );
     }
   }
 }

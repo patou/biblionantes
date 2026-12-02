@@ -23,63 +23,57 @@ class SearchListPageState extends State<SearchListPage> {
     return BlocBuilder<SearchBookBloc, SearchBookState>(
       builder: (context, state) {
         if (state is SearchBookErrorState) {
-          return const Center(
-            child: Text('An error occurred'),
-          );
+          return const Center(child: Text('An error occurred'));
         }
 
         if (state is SearchBookLoadingState) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (state is SearchBookWelcomeState) {
-          return const Center(
-            child: Text('Recherchez un livre'),
-          );
+          return const Center(child: Text('Recherchez un livre'));
         }
 
         if (state is SearchBookNotFoundState) {
-          return const Center(
-            child: Text('Pas de résultats trouvés'),
-          );
+          return const Center(child: Text('Pas de résultats trouvés'));
         }
 
         if (state is SearchBookSucessState) {
           if (state.books.isEmpty) {
-            return const Center(
-              child: Text('Pas de résultats trouvés'),
-            );
+            return const Center(child: Text('Pas de résultats trouvés'));
           }
           return Expanded(
-              // wrap in Expanded
-              child: ListView.builder(
-            itemCount: state.hasReachedMax
-                ? state.books.length
-                : state.books.length + 1,
-            scrollDirection: Axis.vertical,
-            controller: _scrollController,
-            shrinkWrap: true,
-            itemBuilder: (_, index) {
-              return index >= state.books.length
-                  ? const BottomLoader()
-                  : Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: GestureDetector(
-                          onTap: () => context.pushRoute(DetailRoute(
-                              id: state.books[index].id, action: 'reserve')),
+            // wrap in Expanded
+            child: ListView.builder(
+              itemCount: state.hasReachedMax
+                  ? state.books.length
+                  : state.books.length + 1,
+              scrollDirection: Axis.vertical,
+              controller: _scrollController,
+              shrinkWrap: true,
+              itemBuilder: (_, index) {
+                return index >= state.books.length
+                    ? const BottomLoader()
+                    : Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: GestureDetector(
+                          onTap: () => context.pushRoute(
+                            DetailRoute(
+                              id: state.books[index].id,
+                              action: 'reserve',
+                            ),
+                          ),
                           child: BookCard(
                             book: state.books[index],
                             widget: available(state.books[index].available),
-                          )),
-                    );
-            },
-          ));
+                          ),
+                        ),
+                      );
+              },
+            ),
+          );
         }
-        return const Center(
-          child: Text('Erreur state not exist'),
-        );
+        return const Center(child: Text('Erreur state not exist'));
       },
     );
   }
@@ -135,9 +129,7 @@ class BottomLoader extends StatelessWidget {
         child: SizedBox(
           width: 33,
           height: 33,
-          child: CircularProgressIndicator(
-            strokeWidth: 1.5,
-          ),
+          child: CircularProgressIndicator(strokeWidth: 1.5),
         ),
       ),
     );

@@ -74,15 +74,25 @@ class Book extends Equatable {
       }
     } catch (error, stackTrace) {
       print(error.toString());
-      FirebaseCrashlytics.instance
-          .recordError(error, stackTrace, reason: 'onLoadLoansEvent');
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stackTrace,
+        reason: 'onLoadLoansEvent',
+      );
     }
     return null;
   }
 
   @override
-  List<Object?> get props =>
-      [id, localNumber, title, type, creators, imageURL, available];
+  List<Object?> get props => [
+    id,
+    localNumber,
+    title,
+    type,
+    creators,
+    imageURL,
+    available,
+  ];
 }
 
 @immutable
@@ -92,8 +102,12 @@ class Detail extends Equatable {
   final IconData? icon;
   final int order;
 
-  const Detail(
-      {required this.display, required this.value, this.icon, this.order = 2});
+  const Detail({
+    required this.display,
+    required this.value,
+    this.icon,
+    this.order = 2,
+  });
 
   @override
   List<Object?> get props => [display, value, icon];
@@ -125,16 +139,16 @@ class Stock extends Equatable {
 
   @override
   List<Object?> get props => [
-        branch,
-        subloca,
-        category,
-        collection,
-        callnumber,
-        status,
-        stat,
-        isReserved,
-        duedate
-      ];
+    branch,
+    subloca,
+    category,
+    collection,
+    callnumber,
+    status,
+    stat,
+    isReserved,
+    duedate,
+  ];
 }
 
 @immutable
@@ -143,14 +157,13 @@ class BookDetail extends Equatable {
   final List<Detail> details;
   final List<Stock> stock;
 
-  const BookDetail(
-      {required this.book, this.details = const [], this.stock = const []});
+  const BookDetail({
+    required this.book,
+    this.details = const [],
+    this.stock = const [],
+  });
 
-  BookDetail copyWith({
-    Book? book,
-    List<Detail>? details,
-    List<Stock>? stock,
-  }) {
+  BookDetail copyWith({Book? book, List<Detail>? details, List<Stock>? stock}) {
     final detailsList = [...this.details];
     if (details != null) {
       detailsList.addAll(details);

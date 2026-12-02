@@ -59,9 +59,7 @@ class SearchBookSucessState extends SearchBookState {
 class SearchBookErrorState extends SearchBookState {
   final String error;
 
-  const SearchBookErrorState({
-    required this.error,
-  });
+  const SearchBookErrorState({required this.error});
 
   @override
   List<Object?> get props => [error];

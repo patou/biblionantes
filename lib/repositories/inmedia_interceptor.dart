@@ -1,6 +1,7 @@
 // Reproduit ce que fait le front web de https://catalogue-bibliotheque.nantes.fr
 // (InMedia / Syracuse) : cookie de session + en-tete X-InMedia-Authorization signe.
 import 'dart:convert';
+
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
@@ -26,22 +27,26 @@ class InMediaInterceptor extends Interceptor {
 
   /// Un GET sur settings.js ouvre la session (cookie) et donne ckSite.
   Future<void> _ensureSession() => _init ??= _load().catchError((e) {
-        _init = null;
-        throw e;
-      });
+    _init = null;
+    throw e;
+  });
 
   Future<void> _load() async {
-    final r = await _dio
-        .get<String>('/in/rest/api/settings.js'); // Dio "bootstrap", meme jar
+    final r = await _dio.get<String>(
+      '/in/rest/api/settings.js',
+    ); // Dio "bootstrap", meme jar
     final txt = r.data ?? '';
     _ckSite = RegExp(r'"ckSite"\s*:\s*"([^"]+)"').firstMatch(txt)?.group(1);
-    _micrositeId =
-        RegExp(r'"mainsite"\s*:\s*"([^"]+)"').firstMatch(txt)?.group(1);
+    _micrositeId = RegExp(r'"mainsite"\s*:\s*"([^"]+)"')
+        .firstMatch(txt)
+        ?.group(1);
   }
 
   @override
   Future<void> onRequest(
-      RequestOptions options, RequestInterceptorHandler handler) async {
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     try {
       await _ensureSession();
     } catch (e) {
@@ -68,7 +73,8 @@ class InMediaInterceptor extends Interceptor {
     // Les repositories passent encore 'Authorization: Bearer <token>' ou
     // 'X-InMedia-Authorization: Bearer <token> 3' : on recupere le token.
     String token = 'null';
-    final auth = options.headers.remove('Authorization') ??
+    final auth =
+        options.headers.remove('Authorization') ??
         options.headers['X-InMedia-Authorization'];
     if (auth is String) {
       final parts = auth.split(' ');
@@ -83,11 +89,13 @@ class InMediaInterceptor extends Interceptor {
 
 Dio createCatalogueDio() {
   final jar = CookieJar();
-  final dio = Dio(BaseOptions(
-    baseUrl: '$catalogueHost/in/rest/api/',
-    connectTimeout: 10000,
-    receiveTimeout: 15000,
-  ));
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: '$catalogueHost/in/rest/api/',
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+    ),
+  );
   dio.interceptors.add(CookieManager(jar));
   // L'appel settings.js de l'intercepteur doit partager le jar : on lui passe un Dio
   // qui utilise le meme CookieManager.

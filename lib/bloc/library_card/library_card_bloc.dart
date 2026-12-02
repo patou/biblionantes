@@ -1,6 +1,7 @@
 // ignore_for_file: unnecessary_this
 
 import 'dart:async';
+
 import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -14,14 +15,14 @@ part 'library_card_state.dart';
 
 class LibraryCardBloc extends Bloc<LibraryCardEvent, AbstractLibraryCardState> {
   LibraryCardBloc({required this.accountRepository})
-      : super(InitialLibraryCardState()) {
+    : super(InitialLibraryCardState()) {
     on<LoadLibraryCardEvent>(onLoadLibraryCardEvent);
     on<LibraryCardChangedEvent>(onLibraryCardChangedEvent);
     on<AddLibraryCardEvent>(onAddLibraryCardEvent);
     on<RemoveLibraryCardEvent>(onRemoveLibraryCardEvent);
-    _listLibraryCardsSubscription = accountRepository
-        .getLibraryCards()
-        .listen((list) => add(LibraryCardChangedEvent(list)));
+    _listLibraryCardsSubscription = accountRepository.getLibraryCards().listen(
+      (list) => add(LibraryCardChangedEvent(list)),
+    );
   }
 
   final LibraryCardRepository accountRepository;
@@ -34,42 +35,59 @@ class LibraryCardBloc extends Bloc<LibraryCardEvent, AbstractLibraryCardState> {
     return super.close();
   }
 
-  Future<FutureOr<void>> onLoadLibraryCardEvent(LoadLibraryCardEvent event,
-      Emitter<AbstractLibraryCardState> emit) async {
+  Future<FutureOr<void>> onLoadLibraryCardEvent(
+    LoadLibraryCardEvent event,
+    Emitter<AbstractLibraryCardState> emit,
+  ) async {
     await accountRepository.loadLibraryCards();
   }
 
   FutureOr<void> onLibraryCardChangedEvent(
-      LibraryCardChangedEvent event, Emitter<AbstractLibraryCardState> emit) {
+    LibraryCardChangedEvent event,
+    Emitter<AbstractLibraryCardState> emit,
+  ) {
     emit(LibraryCardStateChange(event.libraryCards));
   }
 
   Future<FutureOr<void>> onAddLibraryCardEvent(
-      AddLibraryCardEvent event, Emitter<AbstractLibraryCardState> emit) async {
+    AddLibraryCardEvent event,
+    Emitter<AbstractLibraryCardState> emit,
+  ) async {
     try {
       emit(AddLibraryCardStateInProgress());
       await accountRepository.addLibraryCards(
-          event.name, event.login, event.pass);
+        event.name,
+        event.login,
+        event.pass,
+      );
       emit(AddLibraryCardStateSuccess());
     } catch (error, stackTrace) {
       print(error);
       print(stackTrace);
       emit(AddLibraryCardStateError(error.toString()));
-      await FirebaseCrashlytics.instance
-          .recordError(error, stackTrace, reason: 'onAddLibraryCardEvent');
+      await FirebaseCrashlytics.instance.recordError(
+        error,
+        stackTrace,
+        reason: 'onAddLibraryCardEvent',
+      );
     }
   }
 
-  Future<FutureOr<void>> onRemoveLibraryCardEvent(RemoveLibraryCardEvent event,
-      Emitter<AbstractLibraryCardState> emit) async {
+  Future<FutureOr<void>> onRemoveLibraryCardEvent(
+    RemoveLibraryCardEvent event,
+    Emitter<AbstractLibraryCardState> emit,
+  ) async {
     try {
       emit(RemoveLibraryCardStateInProgress());
       await accountRepository.removeLibraryCard(event.libraryCard);
       emit(RemoveLibraryCardStateSuccess());
     } catch (error, stackTrace) {
       emit(RemoveLibraryCardStateError(error.toString()));
-      await FirebaseCrashlytics.instance
-          .recordError(error, stackTrace, reason: 'onRemoveLibraryCardEvent');
+      await FirebaseCrashlytics.instance.recordError(
+        error,
+        stackTrace,
+        reason: 'onRemoveLibraryCardEvent',
+      );
     }
   }
 }

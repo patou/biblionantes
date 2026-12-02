@@ -2,12 +2,7 @@ import 'package:biblionantes/models/date_parsing.dart';
 import 'package:biblionantes/models/book.dart';
 import 'package:meta/meta.dart';
 
-enum ReservationsStatus {
-  none,
-  available,
-  notAvailable,
-  soonAvailable,
-}
+enum ReservationsStatus { none, available, notAvailable, soonAvailable }
 
 @immutable
 class ReservationsBook extends Book {
@@ -44,18 +39,21 @@ class ReservationsBook extends Book {
     String? imageURL,
     String? ark,
   }) : super(
-          id: id ?? toId(seqNo),
-          title: title,
-          creators: creators,
-          issueCaption: issueCaption,
-          localNumber: localNumber,
-          ark: ark,
-          type: type,
-          imageURL: imageURL,
-        );
+         id: id ?? toId(seqNo),
+         title: title,
+         creators: creators,
+         issueCaption: issueCaption,
+         localNumber: localNumber,
+         ark: ark,
+         type: type,
+         imageURL: imageURL,
+       );
 
   factory ReservationsBook.fromJson(
-      Map<String, dynamic> json, String account, String login) {
+    Map<String, dynamic> json,
+    String account,
+    String login,
+  ) {
     return ReservationsBook(
       seqNo: json['data']['seqNo'] as String,
       documentNumber: json['data']['document'] ?? '',
@@ -148,17 +146,17 @@ class ReservationsBook extends Book {
 
   @override
   List<Object?> get props => [
-        ...super.props,
-        account,
-        resvDate,
-        expiryDate,
-        rank,
-        branchName,
-        branchCode,
-        omnidexId,
-        status,
-        login
-      ];
+    ...super.props,
+    account,
+    resvDate,
+    expiryDate,
+    rank,
+    branchName,
+    branchCode,
+    omnidexId,
+    status,
+    login,
+  ];
 }
 
 /// On ne connais pas l'ID du document dans la liste des prêts et reservation seulement le seqNo.
