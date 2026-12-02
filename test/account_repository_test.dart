@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:biblionantes/models/loansbook.dart';
 import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:dio/dio.dart';
@@ -98,5 +99,61 @@ void main() {
     expect(resvs, hasLength(1));
     expect(resvs.first.title, 'Dune');
     expect(resvs.first.rank, 1);
+  });
+
+  test('resolveBook populates imageURL and metadata from resolveBySeqNo', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com/'))
+      ..httpClientAdapter = _FakeAdapter({
+        'resultSet': [
+          {
+            'id': [
+              {'value': 'p::usmarcdef_0001104917'},
+            ],
+            'title': [
+              {'value': "L'étoile des dragons."},
+            ],
+            'LocalNumber': [
+              {'value': '0001104917'},
+            ],
+            'zmatIndex': [
+              {'value': 'Livres'},
+            ],
+            'meta': {
+              'creator': [
+                {'value': 'Bouyssou, Laureen [Auteur]'},
+              ],
+            },
+            'imageSource_128': [
+              {'value': '/in/rest/Thumb/image?id=p%3A%3Ausmarcdef_0001104917'},
+            ],
+          },
+        ],
+      });
+
+    final repo = LibraryCardRepository(client: dio);
+    repo.lastToken = 'tok1';
+
+    final loans = await repo.loadLoansListByAccount(card).catchError((_) => <LoansBook>[]);
+    expect(loans, isEmpty);
+
+    final resolved = await repo.resolveBook([
+      LoansBook(
+        seqNo: '1104917',
+        title: "L'étoile des dragons.",
+        returnDate: DateTime(2026, 12, 15),
+        account: card.name,
+        login: card.login,
+        renewable: true,
+        documentNumber: 'doc1',
+      ),
+    ]);
+
+    expect(resolved, hasLength(1));
+    expect(
+      resolved.first.imageURL,
+      'https://catalogue-bibliotheque.nantes.fr/in/rest/Thumb/image?id=p%3A%3Ausmarcdef_0001104917',
+    );
+    expect(resolved.first.creators, 'Bouyssou, Laureen [Auteur]');
+    expect(resolved.first.type, 'Livres');
   });
 }

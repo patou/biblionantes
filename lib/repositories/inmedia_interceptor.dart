@@ -60,6 +60,15 @@ class InMediaInterceptor extends Interceptor {
           .map((e) => '${e.key}=${e.value}')
           .join('&');
       toSign = '?$params';
+    } else if (options.data is Map &&
+        (options.contentType?.startsWith(Headers.formUrlEncodedContentType) ??
+            false)) {
+      final body = Transformer.urlEncodeMap(
+        Map<String, dynamic>.from(options.data as Map),
+        options.listFormat,
+      );
+      options.data = body;
+      toSign = body;
     } else if (options.data is Map || options.data is List) {
       final body = jsonEncode(options.data);
       options.data = body; // on envoie exactement la chaine signee

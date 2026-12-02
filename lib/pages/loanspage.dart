@@ -180,7 +180,6 @@ class LoansPage extends StatelessWidget {
         case LoansBookGroupBy.returnDate:
           return element.returnDate.toString();
         case LoansBookGroupBy.account:
-        default:
           return element.account;
       }
     };
