@@ -1,9 +1,9 @@
 import 'package:biblionantes/bloc/library_card/library_card_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AddAccountDialog extends StatefulWidget {
-  const AddAccountDialog({Key? key}) : super(key: key);
+  const AddAccountDialog({super.key});
 
   @override
   State<AddAccountDialog> createState() => _AddAccountDialogState();
@@ -175,7 +175,7 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
             // usually buttons at the bottom of the dialog
             TextButton(
               style: ButtonStyle(
-                foregroundColor: MaterialStateProperty.all(Colors.black45),
+                foregroundColor: WidgetStateProperty.all(Colors.black45),
               ),
               onPressed: () {
                 Navigator.of(context).pop();
@@ -190,9 +190,7 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
                 }
                 return ElevatedButton(
                   style: ButtonStyle(
-                    backgroundColor: MaterialStateProperty.all(
-                      Colors.blueAccent,
-                    ),
+                    backgroundColor: WidgetStateProperty.all(Colors.blueAccent),
                   ),
                   onPressed: saveForm,
                   child: const Text("Ajouter"),

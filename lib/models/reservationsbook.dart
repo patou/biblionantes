@@ -21,7 +21,7 @@ class ReservationsBook extends Book {
 
   ReservationsBook({
     required this.seqNo,
-    required String title,
+    required super.title,
     required this.resvDate,
     required this.account,
     required this.login,
@@ -33,22 +33,13 @@ class ReservationsBook extends Book {
     required this.documentNumber,
     this.expiryDate,
     String? id,
-    String? localNumber,
-    String? creators,
-    String? issueCaption,
-    String? type,
-    String? imageURL,
-    String? ark,
-  }) : super(
-         id: id ?? toId(seqNo),
-         title: title,
-         creators: creators,
-         issueCaption: issueCaption,
-         localNumber: localNumber,
-         ark: ark,
-         type: type,
-         imageURL: imageURL,
-       );
+    super.localNumber,
+    super.creators,
+    super.issueCaption,
+    super.type,
+    super.imageURL,
+    super.ark,
+  }) : super(id: id ?? toId(seqNo));
 
   factory ReservationsBook.fromJson(
     Map<String, dynamic> json,
@@ -164,6 +155,6 @@ class ReservationsBook extends Book {
 
 /// On ne connais pas l'ID du document dans la liste des prêts et reservation seulement le seqNo.
 /// L'id est composé de p::usmarcdef_ suivit du seqNo sur 10 chiffres.
-toId(String seqNo) {
+String toId(String seqNo) {
   return 'p::usmarcdef_${seqNo.padLeft(10, '0')}';
 }

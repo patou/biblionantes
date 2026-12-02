@@ -3,14 +3,14 @@ import 'package:biblionantes/bloc/library_card/library_card_bloc.dart';
 import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/widgets/add_account_dialog.dart';
 import 'package:biblionantes/widgets/summary_account.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../router.dart';
 
 @RoutePage()
 class AccountPage extends StatelessWidget {
-  AccountPage({Key? key}) : super(key: key);
+  AccountPage({super.key});
 
   Widget _displayBody(BuildContext context, AbstractLibraryCardState state) {
     if (state is InitialLibraryCardState) {

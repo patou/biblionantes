@@ -5,7 +5,7 @@ import 'package:biblionantes/bloc/reservation/reservation_bloc.dart';
 import 'package:biblionantes/models/reservationsbook.dart';
 import 'package:biblionantes/widgets/book_card.dart';
 import 'package:biblionantes/widgets/no_result_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grouped_list/grouped_list.dart';
 import 'package:intl/intl.dart';
@@ -14,7 +14,7 @@ import '../router.dart';
 
 @RoutePage()
 class ReservationPage extends StatelessWidget {
-  const ReservationPage({Key? key}) : super(key: key);
+  const ReservationPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +102,7 @@ class ReservationPage extends StatelessWidget {
 class ReservationInfo extends StatelessWidget {
   final DateFormat dateFormat = DateFormat("dd/MM/yyyy");
 
-  ReservationInfo({Key? key, required this.reservationsBook}) : super(key: key);
+  ReservationInfo({super.key, required this.reservationsBook});
 
   final ReservationsBook reservationsBook;
 

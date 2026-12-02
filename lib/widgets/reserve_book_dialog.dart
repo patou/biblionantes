@@ -1,13 +1,13 @@
 import 'package:biblionantes/models/reservation.dart';
 import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ReserveBookDialog extends StatefulWidget {
   final String bookId;
 
-  const ReserveBookDialog({Key? key, required this.bookId}) : super(key: key);
+  const ReserveBookDialog({super.key, required this.bookId});
 
   @override
   ReserveBookDialogState createState() => ReserveBookDialogState();
@@ -76,7 +76,7 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
             ),
             DropdownButtonFormField<String>(
               focusColor: Colors.white,
-              value: _account,
+              initialValue: _account,
               //elevation: 5,
               style: const TextStyle(color: Colors.white),
               iconEnabledColor: Colors.black,
@@ -117,7 +117,7 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
             ),
             DropdownButtonFormField<String>(
               focusColor: Colors.white,
-              value: _lieu,
+              initialValue: _lieu,
               //elevation: 5,
               style: const TextStyle(color: Colors.white),
               iconEnabledColor: Colors.black,
@@ -187,7 +187,7 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
         _lieu!,
         widget.bookId,
       );
-      if (!mounted) return;
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: reserved ? Colors.lightGreen : Colors.redAccent,
@@ -200,6 +200,7 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
       );
       Navigator.of(context).pop(reserved);
     } catch (error) {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.redAccent,

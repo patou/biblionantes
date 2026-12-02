@@ -1,5 +1,5 @@
 import 'package:biblionantes/models/book.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BookCard extends StatelessWidget {
   final Book book;
@@ -9,13 +9,13 @@ class BookCard extends StatelessWidget {
   final bool isSelectedMode;
 
   const BookCard({
-    Key? key,
+    super.key,
     required this.book,
     this.widget,
     this.useBoxShadow = true,
     this.isSelected = false,
     this.isSelectedMode = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +82,7 @@ class BookCard extends StatelessWidget {
                 const Spacer(),
                 if (book.type != null)
                   Text(book.type!, textAlign: TextAlign.right),
-                if (widget != null) widget!,
+                ?widget,
               ],
             ),
           ),

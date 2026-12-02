@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @immutable
 class Book extends Equatable {
@@ -67,7 +67,7 @@ class Book extends Equatable {
     );
   }
 
-  static decodeCreators(json) {
+  static dynamic decodeCreators(dynamic json) {
     try {
       if (json['meta']['creator'] != null) {
         return json['meta']['creator'].map((json) => json['value']).join("; ");

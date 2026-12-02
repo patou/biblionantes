@@ -4,7 +4,7 @@ import 'package:biblionantes/models/book.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:biblionantes/widgets/book_card.dart';
 import 'package:biblionantes/widgets/reserve_book_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -18,8 +18,8 @@ class DetailPage extends StatelessWidget {
     @QueryParam('seqNo') this.seqNo,
     @QueryParam('branchCode') this.branchCode,
     @QueryParam('omnidexId') this.omnidexId,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   final String id;
   final String? action;
@@ -84,7 +84,7 @@ class DetailPage extends StatelessWidget {
 
 class BookAction extends StatefulWidget {
   const BookAction({
-    Key? key,
+    super.key,
     required this.id,
     required this.action,
     required this.account,
@@ -93,7 +93,7 @@ class BookAction extends StatefulWidget {
     this.seqNo,
     this.branchCode,
     this.omnidexId,
-  }) : super(key: key);
+  });
 
   final String id;
   final String? action;
@@ -148,7 +148,7 @@ class BookActionState extends State<BookAction> {
             bool renewed = await context
                 .read<LibraryCardRepository>()
                 .renewBook(account!, widget.documentNumber!);
-            if (!mounted) return;
+            if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 backgroundColor: renewed ? Colors.lightGreen : Colors.redAccent,
@@ -190,7 +190,7 @@ class BookActionState extends State<BookAction> {
                   widget.branchCode!,
                   widget.omnidexId!,
                 );
-            if (!mounted) return;
+            if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 backgroundColor: canceled
@@ -238,7 +238,7 @@ class BookActionState extends State<BookAction> {
     }
   }
 
-  openModal(BuildContext context, String id) async {
+  Future<void> openModal(BuildContext context, String id) async {
     var result = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -255,7 +255,7 @@ class BookActionState extends State<BookAction> {
 
 class StockList extends StatelessWidget {
   final DateFormat dateFormat = DateFormat("dd/MM/yyyy");
-  StockList({Key? key}) : super(key: key);
+  StockList({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -316,7 +316,7 @@ class StockList extends StatelessWidget {
     return Icons.outbox;
   }
 
-  openModal(Stock element, BuildContext context) {
+  void openModal(Stock element, BuildContext context) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -380,7 +380,7 @@ class StockList extends StatelessWidget {
 }
 
 class DetailMoreList extends StatelessWidget {
-  const DetailMoreList({Key? key}) : super(key: key);
+  const DetailMoreList({super.key});
 
   @override
   Widget build(BuildContext context) {

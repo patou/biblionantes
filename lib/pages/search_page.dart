@@ -1,12 +1,12 @@
 import 'package:auto_route/annotations.dart';
 import 'package:biblionantes/bloc/search_book/search_book_bloc.dart';
 import 'package:biblionantes/pages/search_list.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 @RoutePage()
 class SearchPage extends StatelessWidget {
-  const SearchPage({Key? key}) : super(key: key);
+  const SearchPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +32,7 @@ class SearchWidget extends StatefulWidget {
   @override
   SearchWidgetState createState() => SearchWidgetState();
 
-  const SearchWidget({Key? key}) : super(key: key);
+  const SearchWidget({super.key});
 }
 
 class SearchWidgetState extends State<SearchWidget> {
