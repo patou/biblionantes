@@ -49,7 +49,7 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
     var accounts = libraryCardRepository.accounts;
     if (accounts.isEmpty) {
       return AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
             Text("Pas de carte"),
           ],
@@ -68,7 +68,7 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
     }
     final formKey = GlobalKey<FormState>();
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Text("Réserver ce document"),
         ],

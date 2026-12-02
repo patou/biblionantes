@@ -17,7 +17,7 @@ class SearchPage extends StatelessWidget {
             title: const Text('Recherche de livre'),
             centerTitle: true,
           ),
-          body: const Padding(
+          body: Padding(
               padding: EdgeInsets.all(20),
               child: Column(children: [
                 SearchWidget(),
