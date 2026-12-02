@@ -96,11 +96,13 @@ Dio createCatalogueDio() {
       receiveTimeout: const Duration(seconds: 15),
     ),
   );
-  dio.interceptors.add(CookieManager(jar));
   // L'appel settings.js de l'intercepteur doit partager le jar : on lui passe un Dio
   // qui utilise le meme CookieManager.
   final bootstrap = Dio(BaseOptions(baseUrl: catalogueHost))
     ..interceptors.add(CookieManager(jar));
+  // InMediaInterceptor doit s'executer avant CookieManager pour initialiser
+  // la session (settings.js -> JSESSIONID) avant la lecture du cookie.
   dio.interceptors.add(InMediaInterceptor(bootstrap));
+  dio.interceptors.add(CookieManager(jar));
   return dio;
 }

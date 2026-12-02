@@ -47,9 +47,11 @@ class SearchRepository {
       );
     }
 
-    var list = response.data['resultSet']
-        .map<Book>((json) => Book.fromJson(json))
-        .toList();
+    final resultSet = response.data['resultSet'];
+    if (resultSet == null) {
+      return [];
+    }
+    var list = resultSet.map<Book>((json) => Book.fromJson(json)).toList();
     return list;
   }
 

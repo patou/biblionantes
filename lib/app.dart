@@ -10,12 +10,7 @@ class AppPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AutoTabsScaffold(
-      routes: const [
-        SearchTab(),
-        LoansTab(),
-        ReservationTab(),
-        AccountTab(),
-      ],
+      routes: const [SearchTab(), LoansTab(), ReservationTab(), AccountTab()],
       bottomNavigationBuilder: (_, tabsRouter) {
         return BottomNavigationBar(
           items: const <BottomNavigationBarItem>[
