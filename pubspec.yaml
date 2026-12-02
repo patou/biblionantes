@@ -43,7 +43,6 @@ dependencies:
   expandable: ^5.0.1
   barcode_widget: ^2.0.2
   flutter_secure_storage: ^11.2.0
-  flutter_inappwebview: ^6.1.5
 
 dev_dependencies:
   flutter_test:

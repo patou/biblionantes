@@ -1,6 +1,7 @@
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
+import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -53,40 +54,17 @@ class SummaryAccountCard extends StatelessWidget {
             );
           }
           SummeryAccount summary = snapshot.requireData;
-          return simplePanel(summary, account);
-          /*return ExpandablePanel(
-              header: Text(account.name,
-                  textAlign: TextAlign.center, textScaleFactor: 1.5),
-              collapsed: collapsedPanel(summary, account),
-              expanded: expandedPanel(summary, account),
-            );*/
+          return ExpandablePanel(
+            header: Text(
+              account.name,
+              textAlign: TextAlign.center,
+              textScaleFactor: 1.5,
+            ),
+            collapsed: collapsedPanel(summary, account),
+            expanded: expandedPanel(summary, account),
+          );
         },
       ),
-    );
-  }
-
-  simplePanel(SummeryAccount summary, LibraryCard account) {
-    return Column(
-      children: [
-        ListTile(
-          leading: const Icon(Icons.supervised_user_circle),
-          title: Text(
-            account.name,
-            textAlign: TextAlign.left,
-            textScaleFactor: 1.5,
-          ),
-          subtitle: Text("Numéro : ${account.login}"),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: BarcodeWidget(
-            barcode: Barcode.itf(zeroPrepend: true),
-            data: account.login,
-            width: 200,
-            height: 80,
-          ),
-        ),
-      ],
     );
   }
 
@@ -96,20 +74,10 @@ class SummaryAccountCard extends StatelessWidget {
         : 0;
     return Column(
       children: [
-        Text(account.name, textAlign: TextAlign.center, textScaleFactor: 1.5),
         ListTile(
           leading: const Icon(Icons.supervised_user_circle),
           title: Text("${summary.firstName} ${summary.lastName}"),
           subtitle: Text("Numéro : ${account.login}"),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: BarcodeWidget(
-            barcode: Barcode.itf(zeroPrepend: true),
-            data: account.login,
-            width: 200,
-            height: 80,
-          ),
         ),
         if (summary.hasTrapLevel)
           const ListTile(

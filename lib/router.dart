@@ -6,7 +6,6 @@ import 'package:biblionantes/pages/loanspage.dart';
 import 'package:biblionantes/pages/reservationpage.dart';
 import 'package:biblionantes/pages/search_list.dart';
 import 'package:biblionantes/pages/search_page.dart';
-import 'package:biblionantes/pages/web_page.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
@@ -47,7 +46,7 @@ class AppRouter extends RootStackRouter {
           path: "search",
           page: SearchTab.page,
           children: [
-            AutoRoute(path: '', page: WebRoute.page),
+            AutoRoute(path: '', page: SearchRoute.page),
             AutoRoute(path: ':id', page: DetailRoute.page),
             RedirectRoute(path: '*', redirectTo: ''),
           ],

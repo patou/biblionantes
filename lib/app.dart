@@ -12,11 +12,9 @@ class AppPage extends StatelessWidget {
     return AutoTabsScaffold(
       routes: const [
         SearchTab(),
+        LoansTab(),
+        ReservationTab(),
         AccountTab(),
-        //SearchRouter(),
-        // LoansRouter(),
-        // ReservationRouter(),
-        //AccountRouter()
       ],
       bottomNavigationBuilder: (_, tabsRouter) {
         return BottomNavigationBar(
@@ -25,14 +23,14 @@ class AppPage extends StatelessWidget {
               icon: Icon(Icons.search),
               label: 'Recherche',
             ),
-            /*BottomNavigationBarItem(
-                icon: Icon(Icons.import_contacts),
-                label: 'Livres empruntés',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.date_range),
-                label: 'Reservations',
-              ),*/
+            BottomNavigationBarItem(
+              icon: Icon(Icons.import_contacts),
+              label: 'Livres empruntés',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.date_range),
+              label: 'Reservations',
+            ),
             BottomNavigationBarItem(
               icon: Icon(Icons.card_membership),
               label: 'Mes cartes',

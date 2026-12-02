@@ -341,19 +341,3 @@ class SearchTab extends PageRouteInfo<void> {
     },
   );
 }
-
-/// generated route for
-/// [WebPage]
-class WebRoute extends PageRouteInfo<void> {
-  const WebRoute({List<PageRouteInfo>? children})
-    : super(WebRoute.name, initialChildren: children);
-
-  static const String name = 'WebRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const WebPage();
-    },
-  );
-}
