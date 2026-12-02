@@ -155,48 +155,51 @@ class SearchRepository {
     var details = <Detail>[];
     if (response.data['collectionData'] != null) {
       final data = response.data['collectionData'];
-      if (data['abstract'] != null) {
-        details.add(
-          Detail(display: "Résumé", value: data['abstract'], order: 0),
-        );
+      final abstractText = _extractCaptionText(data['abstract']);
+      if (abstractText != null) {
+        details.add(Detail(display: "Résumé", value: abstractText, order: 0));
       }
-      if (data['descriptionPhysical'] != null) {
+      final descriptionText = _extractCaptionText(data['descriptionPhysical']);
+      if (descriptionText != null) {
         details.add(
           Detail(
             display: "Description",
-            value: data['descriptionPhysical'],
+            value: descriptionText,
             icon: Icons.format_size,
             order: 5,
           ),
         );
       }
-      if (data['noteTargetAudience'] != null) {
+      final audienceText = _extractCaptionText(data['noteTargetAudience']);
+      if (audienceText != null) {
         details.add(
           Detail(
             display: "Public concerné",
-            value: data['noteTargetAudience'],
+            value: audienceText,
             icon: Icons.child_care,
             order: 4,
           ),
         );
       }
-      if (data['relationSet'] != null) {
+      final seriesText = _extractCaptionText(
+        data['relationSet'] ?? data['relationSetLevel'],
+      );
+      if (seriesText != null) {
         details.add(
           Detail(
             display: "Titre de la série",
-            value: data['relationSet']['DocumentCaption'],
+            value: seriesText,
             icon: Icons.format_list_numbered,
             order: 3,
           ),
         );
       }
-      if (data['subjectGeneral'] != null) {
+      final subjectText = _extractCaptionText(data['subjectGeneral']);
+      if (subjectText != null) {
         details.add(
           Detail(
             display: "Sujet",
-            value: data['subjectGeneral']
-                .map((item) => item['DocumentCaption'])
-                .join(', '),
+            value: subjectText,
             icon: Icons.subject,
             order: 3,
           ),
@@ -204,6 +207,20 @@ class SearchRepository {
       }
     }
     return details;
+  }
+
+  String? _extractCaptionText(dynamic value) {
+    if (value == null) return null;
+    if (value is String) return value.isEmpty ? null : value;
+    if (value is Map) {
+      final caption = value['DocumentCaption'] ?? value['Answer'];
+      return _extractCaptionText(caption);
+    }
+    if (value is List) {
+      final items = value.map(_extractCaptionText).whereType<String>().toList();
+      return items.isEmpty ? null : items.join(', ');
+    }
+    return value.toString();
   }
 
   Future<List<Stock>> stock(String id) async {
