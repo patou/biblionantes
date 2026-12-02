@@ -5,7 +5,7 @@ import 'package:biblionantes/bloc/loans/loans_bloc.dart';
 import 'package:biblionantes/models/loansbook.dart';
 import 'package:biblionantes/widgets/book_card.dart';
 import 'package:biblionantes/widgets/no_result_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grouped_list/grouped_list.dart';
 import 'package:intl/intl.dart';
@@ -16,7 +16,7 @@ final DateFormat dateFormat = DateFormat("dd/MM/yyyy");
 
 @RoutePage()
 class LoansPage extends StatelessWidget {
-  const LoansPage({Key? key}) : super(key: key);
+  const LoansPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +185,10 @@ class LoansPage extends StatelessWidget {
     };
   }
 
-  buildFloatingActionButton(LoansState state, LoansBloc event) {
+  FloatingActionButton? buildFloatingActionButton(
+    LoansState state,
+    LoansBloc event,
+  ) {
     if (state is LoansList) {
       if (state.isSelectionMode) {
         return FloatingActionButton(
@@ -209,7 +212,7 @@ class LoansPage extends StatelessWidget {
 }
 
 class LoansReturn extends StatelessWidget {
-  const LoansReturn({Key? key, required this.loansBook}) : super(key: key);
+  const LoansReturn({super.key, required this.loansBook});
 
   final LoansBook loansBook;
 

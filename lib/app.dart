@@ -1,11 +1,11 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:biblionantes/router.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// This is the stateful widget that the main application instantiates.
 @RoutePage()
 class AppPage extends StatelessWidget {
-  const AppPage({Key? key}) : super(key: key);
+  const AppPage({super.key});
 
   @override
   Widget build(BuildContext context) {

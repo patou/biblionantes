@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NoResultWidget extends StatelessWidget {
   const NoResultWidget({
-    Key? key,
+    super.key,
     required this.onRetry,
     required this.noResultText,
     required this.retryButtonText,
-  }) : super(key: key);
+  });
 
   final void Function() onRetry;
   final String noResultText;

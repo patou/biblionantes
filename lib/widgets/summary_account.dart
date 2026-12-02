@@ -2,7 +2,7 @@ import 'package:barcode_widget/barcode_widget.dart';
 import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:expandable/expandable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -12,10 +12,10 @@ class SummaryAccountCard extends StatelessWidget {
   final void Function(LibraryCard) onDeleteAccount;
 
   SummaryAccountCard({
-    Key? key,
+    super.key,
     required this.account,
     required this.onDeleteAccount,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class SummaryAccountCard extends StatelessWidget {
                 Text(
                   account.name,
                   textAlign: TextAlign.center,
-                  textScaleFactor: 1.5,
+                  textScaler: const TextScaler.linear(1.5),
                 ),
                 const Center(child: Text('Une erreur est apparue')),
               ],
@@ -47,7 +47,7 @@ class SummaryAccountCard extends StatelessWidget {
                 Text(
                   account.name,
                   textAlign: TextAlign.center,
-                  textScaleFactor: 1.5,
+                  textScaler: const TextScaler.linear(1.5),
                 ),
                 const Center(child: CircularProgressIndicator()),
               ],
@@ -58,7 +58,7 @@ class SummaryAccountCard extends StatelessWidget {
             header: Text(
               account.name,
               textAlign: TextAlign.center,
-              textScaleFactor: 1.5,
+              textScaler: const TextScaler.linear(1.5),
             ),
             collapsed: collapsedPanel(summary, account),
             expanded: expandedPanel(summary, account),
@@ -68,7 +68,7 @@ class SummaryAccountCard extends StatelessWidget {
     );
   }
 
-  collapsedPanel(SummeryAccount summary, LibraryCard account) {
+  Column collapsedPanel(SummeryAccount summary, LibraryCard account) {
     var expirationDays = summary.expiryDate != null
         ? summary.expiryDate!.difference(DateTime.now()).inDays
         : 0;
@@ -121,7 +121,7 @@ class SummaryAccountCard extends StatelessWidget {
     );
   }
 
-  expandedPanel(SummeryAccount summary, LibraryCard account) {
+  Column expandedPanel(SummeryAccount summary, LibraryCard account) {
     var expirationDays = summary.expiryDate != null
         ? summary.expiryDate!.difference(DateTime.now()).inDays
         : 0;

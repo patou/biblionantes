@@ -50,7 +50,7 @@ class InMediaInterceptor extends Interceptor {
     try {
       await _ensureSession();
     } catch (e) {
-      return handler.reject(DioError(requestOptions: options, error: e));
+      return handler.reject(DioException(requestOptions: options, error: e));
     }
     String toSign;
     if (options.method == 'GET') {

@@ -1,14 +1,14 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:biblionantes/bloc/search_book/search_book_bloc.dart';
 import 'package:biblionantes/widgets/book_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../router.dart';
 
 @RoutePage()
 class SearchListPage extends StatefulWidget {
-  const SearchListPage({Key? key}) : super(key: key);
+  const SearchListPage({super.key});
 
   @override
   SearchListPageState createState() => SearchListPageState();
@@ -119,7 +119,7 @@ class SearchListPageState extends State<SearchListPage> {
 }
 
 class BottomLoader extends StatelessWidget {
-  const BottomLoader({Key? key}) : super(key: key);
+  const BottomLoader({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -6,7 +6,7 @@ import 'package:biblionantes/pages/loanspage.dart';
 import 'package:biblionantes/pages/reservationpage.dart';
 import 'package:biblionantes/pages/search_list.dart';
 import 'package:biblionantes/pages/search_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 
