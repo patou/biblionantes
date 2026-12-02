@@ -1,3 +1,5 @@
+import 'package:biblionantes/models/date_parsing.dart';
+import 'package:biblionantes/models/int_parsing.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
@@ -41,22 +43,23 @@ class SummeryAccount {
 
   factory SummeryAccount.fromJson(Map<String, dynamic> json) {
     return SummeryAccount(
-        id: json['subscriberId'] as String,
-        firstName: json['firstName'] as String,
-        lastName: json['lastName'] as String,
-        loanCount: int.tryParse(json['loanCount']) ?? 0,
-        resvCount: int.tryParse(json['resvCount']) ?? 0,
-        maxLoans: int.tryParse(json['maxLoans']) ?? 0,
-        overdueLoans: int.tryParse(json['overdueLoans']) ?? 0,
-        subscriptionDate: DateTime.tryParse(json['subscriptionDate']),
-        sex: json['sex'] as String,
-        telephone: json['telephone'] as String,
-        emailAddress: json['emailAddress'] as String,
-        street: json['address1'] as String,
-        city: json['address2'] as String,
-        postalCode: json['postalCode'] as String,
-        expiryDate: DateTime.tryParse(json['expiryDate']),
-        hasTrapLevel: json['trapLevel'] == 'Error');
+      id: json['subscriberId']?.toString() ?? '',
+      firstName: json['firstName']?.toString() ?? '',
+      lastName: json['lastName']?.toString() ?? '',
+      loanCount: parseApiInt(json['loanCount']),
+      resvCount: parseApiInt(json['resvCount']),
+      maxLoans: parseApiInt(json['maxLoans']),
+      overdueLoans: parseApiInt(json['overdueLoans']),
+      subscriptionDate: tryParseApiDate(json['subscriptionDate']?.toString()),
+      sex: json['sex']?.toString() ?? '',
+      telephone: json['telephone']?.toString() ?? '',
+      emailAddress: json['emailAddress']?.toString() ?? '',
+      street: json['address1']?.toString() ?? '',
+      city: json['address2']?.toString() ?? '',
+      postalCode: json['postalCode']?.toString() ?? '',
+      expiryDate: tryParseApiDate(json['expiryDate']?.toString()),
+      hasTrapLevel: json['trapLevel'] == 'Error',
+    );
   }
 }
 
@@ -66,14 +69,17 @@ class AuthentInfo {
   final String login;
   final String userId;
 
-  const AuthentInfo(
-      {required this.token, required this.login, required this.userId});
+  const AuthentInfo({
+    required this.token,
+    required this.login,
+    required this.userId,
+  });
 
   factory AuthentInfo.fromJson(Map<String, dynamic> json) {
     return AuthentInfo(
-      login: json['login'] as String,
-      token: json['token'] as String,
-      userId: json['userid'] as String,
+      login: json['login']?.toString() ?? '',
+      token: json['token']?.toString() ?? '',
+      userId: json['userid']?.toString() ?? '',
     );
   }
 }
@@ -85,11 +91,12 @@ class LibraryCard extends Equatable {
   final String userId;
   final String name;
 
-  const LibraryCard(
-      {required this.login,
-      required this.password,
-      required this.userId,
-      required this.name});
+  const LibraryCard({
+    required this.login,
+    required this.password,
+    required this.userId,
+    required this.name,
+  });
 
   factory LibraryCard.fromSharedPref(String str) {
     var parts = str.split(separator);

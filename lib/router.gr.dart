@@ -1,3 +1,4 @@
+// dart format width=80
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // **************************************************************************
@@ -9,146 +10,43 @@
 
 part of 'router.dart';
 
-abstract class _$AppRouter extends RootStackRouter {
-  // ignore: unused_element
-  _$AppRouter({super.navigatorKey});
-
-  @override
-  final Map<String, PageFactory> pagesMap = {
-    AboutRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const AboutPage(),
-      );
-    },
-    AccountRoute.name: (routeData) {
-      final args = routeData.argsAs<AccountRouteArgs>(
-          orElse: () => const AccountRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: AccountPage(key: args.key),
-      );
-    },
-    AccountTab.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const AccountTabPage(),
-      );
-    },
-    AppRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const AppPage(),
-      );
-    },
-    DetailRoute.name: (routeData) {
-      final pathParams = routeData.inheritedPathParams;
-      final queryParams = routeData.queryParams;
-      final args = routeData.argsAs<DetailRouteArgs>(
-          orElse: () => DetailRouteArgs(
-                id: pathParams.getString('id'),
-                action: queryParams.optString('action'),
-                account: queryParams.optString('account'),
-                documentNumber: queryParams.optString('documentNumber'),
-                seqNo: queryParams.optString('seqNo'),
-                branchCode: queryParams.optString('branchCode'),
-                omnidexId: queryParams.optString('omnidexId'),
-              ));
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: DetailPage(
-          id: args.id,
-          action: args.action,
-          account: args.account,
-          documentNumber: args.documentNumber,
-          seqNo: args.seqNo,
-          branchCode: args.branchCode,
-          omnidexId: args.omnidexId,
-          key: args.key,
-        ),
-      );
-    },
-    LoansRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const LoansPage(),
-      );
-    },
-    LoansTab.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const LoansTabPage(),
-      );
-    },
-    ReservationRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const ReservationPage(),
-      );
-    },
-    ReservationTab.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const ReservationTabPage(),
-      );
-    },
-    SearchListRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const SearchListPage(),
-      );
-    },
-    SearchRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const SearchPage(),
-      );
-    },
-    SearchTab.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const SearchTabPage(),
-      );
-    },
-    WebRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const WebPage(),
-      );
-    },
-  };
-}
-
 /// generated route for
 /// [AboutPage]
 class AboutRoute extends PageRouteInfo<void> {
   const AboutRoute({List<PageRouteInfo>? children})
-      : super(
-          AboutRoute.name,
-          initialChildren: children,
-        );
+    : super(AboutRoute.name, initialChildren: children);
 
   static const String name = 'AboutRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AboutPage();
+    },
+  );
 }
 
 /// generated route for
 /// [AccountPage]
 class AccountRoute extends PageRouteInfo<AccountRouteArgs> {
-  AccountRoute({
-    Key? key,
-    List<PageRouteInfo>? children,
-  }) : super(
-          AccountRoute.name,
-          args: AccountRouteArgs(key: key),
-          initialChildren: children,
-        );
+  AccountRoute({Key? key, List<PageRouteInfo>? children})
+    : super(
+        AccountRoute.name,
+        args: AccountRouteArgs(key: key),
+        initialChildren: children,
+      );
 
   static const String name = 'AccountRoute';
 
-  static const PageInfo<AccountRouteArgs> page =
-      PageInfo<AccountRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<AccountRouteArgs>(
+        orElse: () => const AccountRouteArgs(),
+      );
+      return AccountPage(key: args.key);
+    },
+  );
 }
 
 class AccountRouteArgs {
@@ -160,34 +58,48 @@ class AccountRouteArgs {
   String toString() {
     return 'AccountRouteArgs{key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! AccountRouteArgs) return false;
+    return key == other.key;
+  }
+
+  @override
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for
 /// [AccountTabPage]
 class AccountTab extends PageRouteInfo<void> {
   const AccountTab({List<PageRouteInfo>? children})
-      : super(
-          AccountTab.name,
-          initialChildren: children,
-        );
+    : super(AccountTab.name, initialChildren: children);
 
   static const String name = 'AccountTab';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AccountTabPage();
+    },
+  );
 }
 
 /// generated route for
 /// [AppPage]
 class AppRoute extends PageRouteInfo<void> {
   const AppRoute({List<PageRouteInfo>? children})
-      : super(
-          AppRoute.name,
-          initialChildren: children,
-        );
+    : super(AppRoute.name, initialChildren: children);
 
   static const String name = 'AppRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AppPage();
+    },
+  );
 }
 
 /// generated route for
@@ -204,32 +116,59 @@ class DetailRoute extends PageRouteInfo<DetailRouteArgs> {
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-          DetailRoute.name,
-          args: DetailRouteArgs(
-            id: id,
-            action: action,
-            account: account,
-            documentNumber: documentNumber,
-            seqNo: seqNo,
-            branchCode: branchCode,
-            omnidexId: omnidexId,
-            key: key,
-          ),
-          rawPathParams: {'id': id},
-          rawQueryParams: {
-            'action': action,
-            'account': account,
-            'documentNumber': documentNumber,
-            'seqNo': seqNo,
-            'branchCode': branchCode,
-            'omnidexId': omnidexId,
-          },
-          initialChildren: children,
-        );
+         DetailRoute.name,
+         args: DetailRouteArgs(
+           id: id,
+           action: action,
+           account: account,
+           documentNumber: documentNumber,
+           seqNo: seqNo,
+           branchCode: branchCode,
+           omnidexId: omnidexId,
+           key: key,
+         ),
+         rawPathParams: {'id': id},
+         rawQueryParams: {
+           'action': action,
+           'account': account,
+           'documentNumber': documentNumber,
+           'seqNo': seqNo,
+           'branchCode': branchCode,
+           'omnidexId': omnidexId,
+         },
+         initialChildren: children,
+       );
 
   static const String name = 'DetailRoute';
 
-  static const PageInfo<DetailRouteArgs> page = PageInfo<DetailRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final queryParams = data.queryParams;
+      final args = data.argsAs<DetailRouteArgs>(
+        orElse: () => DetailRouteArgs(
+          id: pathParams.getString('id'),
+          action: queryParams.optString('action'),
+          account: queryParams.optString('account'),
+          documentNumber: queryParams.optString('documentNumber'),
+          seqNo: queryParams.optString('seqNo'),
+          branchCode: queryParams.optString('branchCode'),
+          omnidexId: queryParams.optString('omnidexId'),
+        ),
+      );
+      return DetailPage(
+        id: args.id,
+        action: args.action,
+        account: args.account,
+        documentNumber: args.documentNumber,
+        seqNo: args.seqNo,
+        branchCode: args.branchCode,
+        omnidexId: args.omnidexId,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class DetailRouteArgs {
@@ -264,116 +203,141 @@ class DetailRouteArgs {
   String toString() {
     return 'DetailRouteArgs{id: $id, action: $action, account: $account, documentNumber: $documentNumber, seqNo: $seqNo, branchCode: $branchCode, omnidexId: $omnidexId, key: $key}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DetailRouteArgs) return false;
+    return id == other.id &&
+        action == other.action &&
+        account == other.account &&
+        documentNumber == other.documentNumber &&
+        seqNo == other.seqNo &&
+        branchCode == other.branchCode &&
+        omnidexId == other.omnidexId &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      action.hashCode ^
+      account.hashCode ^
+      documentNumber.hashCode ^
+      seqNo.hashCode ^
+      branchCode.hashCode ^
+      omnidexId.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for
 /// [LoansPage]
 class LoansRoute extends PageRouteInfo<void> {
   const LoansRoute({List<PageRouteInfo>? children})
-      : super(
-          LoansRoute.name,
-          initialChildren: children,
-        );
+    : super(LoansRoute.name, initialChildren: children);
 
   static const String name = 'LoansRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LoansPage();
+    },
+  );
 }
 
 /// generated route for
 /// [LoansTabPage]
 class LoansTab extends PageRouteInfo<void> {
   const LoansTab({List<PageRouteInfo>? children})
-      : super(
-          LoansTab.name,
-          initialChildren: children,
-        );
+    : super(LoansTab.name, initialChildren: children);
 
   static const String name = 'LoansTab';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LoansTabPage();
+    },
+  );
 }
 
 /// generated route for
 /// [ReservationPage]
 class ReservationRoute extends PageRouteInfo<void> {
   const ReservationRoute({List<PageRouteInfo>? children})
-      : super(
-          ReservationRoute.name,
-          initialChildren: children,
-        );
+    : super(ReservationRoute.name, initialChildren: children);
 
   static const String name = 'ReservationRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReservationPage();
+    },
+  );
 }
 
 /// generated route for
 /// [ReservationTabPage]
 class ReservationTab extends PageRouteInfo<void> {
   const ReservationTab({List<PageRouteInfo>? children})
-      : super(
-          ReservationTab.name,
-          initialChildren: children,
-        );
+    : super(ReservationTab.name, initialChildren: children);
 
   static const String name = 'ReservationTab';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReservationTabPage();
+    },
+  );
 }
 
 /// generated route for
 /// [SearchListPage]
 class SearchListRoute extends PageRouteInfo<void> {
   const SearchListRoute({List<PageRouteInfo>? children})
-      : super(
-          SearchListRoute.name,
-          initialChildren: children,
-        );
+    : super(SearchListRoute.name, initialChildren: children);
 
   static const String name = 'SearchListRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SearchListPage();
+    },
+  );
 }
 
 /// generated route for
 /// [SearchPage]
 class SearchRoute extends PageRouteInfo<void> {
   const SearchRoute({List<PageRouteInfo>? children})
-      : super(
-          SearchRoute.name,
-          initialChildren: children,
-        );
+    : super(SearchRoute.name, initialChildren: children);
 
   static const String name = 'SearchRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SearchPage();
+    },
+  );
 }
 
 /// generated route for
 /// [SearchTabPage]
 class SearchTab extends PageRouteInfo<void> {
   const SearchTab({List<PageRouteInfo>? children})
-      : super(
-          SearchTab.name,
-          initialChildren: children,
-        );
+    : super(SearchTab.name, initialChildren: children);
 
   static const String name = 'SearchTab';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
-}
-
-/// generated route for
-/// [WebPage]
-class WebRoute extends PageRouteInfo<void> {
-  const WebRoute({List<PageRouteInfo>? children})
-      : super(
-          WebRoute.name,
-          initialChildren: children,
-        );
-
-  static const String name = 'WebRoute';
-
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SearchTabPage();
+    },
+  );
 }

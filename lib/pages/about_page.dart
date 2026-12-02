@@ -9,36 +9,25 @@ class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("À propos"),
-      ),
+      appBar: AppBar(title: const Text("À propos")),
       body: Container(
         padding: const EdgeInsets.all(15),
         child: Column(
           children: [
-            const Text(
-              "À propos",
-              style: TextStyle(fontSize: 18),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
+            const Text("À propos", style: TextStyle(fontSize: 18)),
+            const SizedBox(height: 10),
             const Text(
               "Cette application est développé par Patrice de Saint Steban. Elle est indépendante de la bibliothèque municipale de Nantes et ne fait que dialoguer avec les serveurs de celle-ci.",
               style: TextStyle(fontSize: 14),
             ),
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             const Text(
               """Les informations sur vos cartes de bibliothèques sont uniquement enregistrés dans votre téléphone.
                 Ils sont simplement utilisé pour se connecter sur les serveurs de la bibliothèque de Nantes.
                 A aucun moment, l'application ne dialogue avec un autre serveur ou partage de l'information avec l'auteur de l'application.""",
               style: TextStyle(fontSize: 14),
             ),
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             const Text(
               "Si vous rencontrez un problème sur l'application ou une idée d'amélioration, n'hésitez pas à me contacter à ",
               style: TextStyle(fontSize: 14),
@@ -59,9 +48,7 @@ class AboutPage extends StatelessWidget {
               },
               child: const Text("Contacter la bibliothèque de Nantes"),
             ),
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             const Text(
               "Le projet est opensource, vous pouvez retrouver tous le code ici :  ",
               style: TextStyle(fontSize: 14),

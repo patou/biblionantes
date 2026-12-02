@@ -3,9 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 
 class AddAccountDialog extends StatefulWidget {
-  const AddAccountDialog({
-    Key? key,
-  }) : super(key: key);
+  const AddAccountDialog({Key? key}) : super(key: key);
 
   @override
   State<AddAccountDialog> createState() => _AddAccountDialogState();
@@ -45,12 +43,15 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
         }
         if (state is AddLibraryCardStateError) {
           print(state.error);
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: const Text(
-                "La carte n'existe pas, vérifier le numero de la carte et la date de naissance"),
-            backgroundColor: Colors.red[100],
-            elevation: 30,
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text(
+                "La carte n'existe pas, vérifier le numero de la carte et la date de naissance",
+              ),
+              backgroundColor: Colors.red[100],
+              elevation: 30,
+            ),
+          );
         }
       },
       child: Scaffold(
@@ -69,81 +70,103 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
                 children: <Widget>[
                   const SizedBox(height: 5.0),
                   GestureDetector(
-                      onTap: () => nameFocus.requestFocus(),
-                      child: const Text("Nom de la carte")),
+                    onTap: () => nameFocus.requestFocus(),
+                    child: const Text("Nom de la carte"),
+                  ),
                   TextFormField(
-                      controller: nameField,
-                      obscureText: false,
-                      focusNode: nameFocus,
-                      textInputAction: TextInputAction.next,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Entrez un nom de carte';
-                        }
-                        return null;
-                      },
-                      decoration: InputDecoration(
-                        contentPadding:
-                            const EdgeInsets.fromLTRB(20.0, 15.0, 20.0, 15.0),
-                        hintText: "Nom de la carte",
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(32.0)),
-                      )),
+                    controller: nameField,
+                    obscureText: false,
+                    focusNode: nameFocus,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Entrez un nom de carte';
+                      }
+                      return null;
+                    },
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.fromLTRB(
+                        20.0,
+                        15.0,
+                        20.0,
+                        15.0,
+                      ),
+                      hintText: "Nom de la carte",
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(32.0),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 5.0),
                   GestureDetector(
-                      onTap: () => loginFocus.requestFocus(),
-                      child: const Text("Numero de la carte")),
+                    onTap: () => loginFocus.requestFocus(),
+                    child: const Text("Numero de la carte"),
+                  ),
                   TextFormField(
-                      controller: loginField,
-                      obscureText: false,
-                      focusNode: loginFocus,
-                      textInputAction: TextInputAction.next,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Entrez le numéro de la carte';
-                        }
-                        if (value.length != 10) {
-                          return 'Le numéro de la carte est de 10 chiffre';
-                        }
-                        return null;
-                      },
-                      keyboardType: const TextInputType.numberWithOptions(
-                          signed: false, decimal: false),
-                      decoration: InputDecoration(
-                        contentPadding:
-                            const EdgeInsets.fromLTRB(20.0, 15.0, 20.0, 15.0),
-                        hintText: "0000000000",
-                        helperText: "Numéro sur votre carte de bibliothèque",
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(32.0)),
-                      )),
+                    controller: loginField,
+                    obscureText: false,
+                    focusNode: loginFocus,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Entrez le numéro de la carte';
+                      }
+                      if (value.length != 10) {
+                        return 'Le numéro de la carte est de 10 chiffre';
+                      }
+                      return null;
+                    },
+                    keyboardType: const TextInputType.numberWithOptions(
+                      signed: false,
+                      decimal: false,
+                    ),
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.fromLTRB(
+                        20.0,
+                        15.0,
+                        20.0,
+                        15.0,
+                      ),
+                      hintText: "0000000000",
+                      helperText: "Numéro sur votre carte de bibliothèque",
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(32.0),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 5.0),
                   GestureDetector(
-                      onTap: () => passwordFocus.requestFocus(),
-                      child: const Text("Mot de passe")),
+                    onTap: () => passwordFocus.requestFocus(),
+                    child: const Text("Mot de passe"),
+                  ),
                   TextFormField(
-                      controller: passwordField,
-                      obscureText: true,
-                      focusNode: passwordFocus,
-                      textInputAction: TextInputAction.done,
-                      onEditingComplete: saveForm,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Entrez le mot de passe';
-                        }
-                        return null;
-                      },
-                      keyboardType: TextInputType.visiblePassword,
-                      decoration: InputDecoration(
-                        contentPadding:
-                            const EdgeInsets.fromLTRB(20.0, 15.0, 20.0, 15.0),
-                        hintText: "JJDDAAAA ou ******",
-                        helperText:
-                            "Par défaut votre date de naissance ou votre mot de passe modifié",
-                        helperMaxLines: 3,
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(32.0)),
-                      )),
+                    controller: passwordField,
+                    obscureText: true,
+                    focusNode: passwordFocus,
+                    textInputAction: TextInputAction.done,
+                    onEditingComplete: saveForm,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Entrez le mot de passe';
+                      }
+                      return null;
+                    },
+                    keyboardType: TextInputType.visiblePassword,
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.fromLTRB(
+                        20.0,
+                        15.0,
+                        20.0,
+                        15.0,
+                      ),
+                      hintText: "JJDDAAAA ou ******",
+                      helperText: "Par défaut votre date de naissance ou votre mot de passe modifié",
+                      helperMaxLines: 3,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(32.0),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -160,21 +183,22 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
               child: const Text("Annuler"),
             ),
             BlocBuilder<LibraryCardBloc, AbstractLibraryCardState>(
-                buildWhen: (previous, current) =>
-                    current is AddLibraryCardState,
-                builder: (context, state) {
-                  if (state is AddLibraryCardStateInProgress) {
-                    return const CircularProgressIndicator();
-                  }
-                  return ElevatedButton(
-                    style: ButtonStyle(
-                      backgroundColor:
-                          MaterialStateProperty.all(Colors.blueAccent),
+              buildWhen: (previous, current) => current is AddLibraryCardState,
+              builder: (context, state) {
+                if (state is AddLibraryCardStateInProgress) {
+                  return const CircularProgressIndicator();
+                }
+                return ElevatedButton(
+                  style: ButtonStyle(
+                    backgroundColor: MaterialStateProperty.all(
+                      Colors.blueAccent,
                     ),
-                    onPressed: saveForm,
-                    child: const Text("Ajouter"),
-                  );
-                }),
+                  ),
+                  onPressed: saveForm,
+                  child: const Text("Ajouter"),
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -183,10 +207,13 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
 
   void saveForm() async {
     if (formKey.currentState!.validate()) {
-      context.read<LibraryCardBloc>().add(AddLibraryCardEvent(
+      context.read<LibraryCardBloc>().add(
+        AddLibraryCardEvent(
           login: loginField.value.text,
           name: nameField.value.text,
-          pass: passwordField.value.text));
+          pass: passwordField.value.text,
+        ),
+      );
     }
   }
 }

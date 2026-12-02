@@ -1,12 +1,9 @@
+import 'package:biblionantes/models/date_parsing.dart';
+import 'package:biblionantes/models/int_parsing.dart';
 import 'package:biblionantes/models/book.dart';
 import 'package:meta/meta.dart';
 
-enum ReservationsStatus {
-  none,
-  available,
-  notAvailable,
-  soonAvailable,
-}
+enum ReservationsStatus { none, available, notAvailable, soonAvailable }
 
 @immutable
 class ReservationsBook extends Book {
@@ -43,29 +40,34 @@ class ReservationsBook extends Book {
     String? imageURL,
     String? ark,
   }) : super(
-          id: id ?? toId(seqNo),
-          title: title,
-          creators: creators,
-          issueCaption: issueCaption,
-          localNumber: localNumber,
-          ark: ark,
-          type: type,
-          imageURL: imageURL,
-        );
+         id: id ?? toId(seqNo),
+         title: title,
+         creators: creators,
+         issueCaption: issueCaption,
+         localNumber: localNumber,
+         ark: ark,
+         type: type,
+         imageURL: imageURL,
+       );
 
   factory ReservationsBook.fromJson(
-      Map<String, dynamic> json, String account, String login) {
+    Map<String, dynamic> json,
+    String account,
+    String login,
+  ) {
+    final data = (json['data'] as Map<String, dynamic>?) ?? json;
+    final branch = data['branch'] as Map?;
     return ReservationsBook(
-      seqNo: json['data']['seqNo'] as String,
-      documentNumber: json['data']['document'] ?? '',
-      title: json['data']['title'] as String,
-      resvDate: DateTime.parse(json['data']['resvDate']),
-      expiryDate: DateTime.tryParse(json['data']['expiryDate']),
-      rank: int.parse(json['data']['rank']),
-      branchName: json['data']['branch']['desc'],
-      branchCode: json['data']['branch']['branchCode'],
-      omnidexId: json['data']['omnidexId'] as String,
-      status: parseReservationsStatus(json['data']['statusCode']),
+      seqNo: data['seqNo']?.toString() ?? '',
+      documentNumber: data['document']?.toString() ?? '',
+      title: data['title']?.toString() ?? '',
+      resvDate: parseApiDate(data['resvDate']?.toString()),
+      expiryDate: tryParseApiDate(data['expiryDate']?.toString()),
+      rank: parseApiInt(data['rank']),
+      branchName: branch?['desc']?.toString() ?? '',
+      branchCode: branch?['branchCode']?.toString() ?? '',
+      omnidexId: data['omnidexId']?.toString() ?? '',
+      status: parseReservationsStatus(data['statusCode']?.toString() ?? ''),
       account: account,
       login: login,
     );
@@ -147,17 +149,17 @@ class ReservationsBook extends Book {
 
   @override
   List<Object?> get props => [
-        ...super.props,
-        account,
-        resvDate,
-        expiryDate,
-        rank,
-        branchName,
-        branchCode,
-        omnidexId,
-        status,
-        login
-      ];
+    ...super.props,
+    account,
+    resvDate,
+    expiryDate,
+    rank,
+    branchName,
+    branchCode,
+    omnidexId,
+    status,
+    login,
+  ];
 }
 
 /// On ne connais pas l'ID du document dans la liste des prêts et reservation seulement le seqNo.

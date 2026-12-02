@@ -13,17 +13,17 @@ class SearchPage extends StatelessWidget {
     return BlocProvider<SearchBookBloc>(
       create: (context) => SearchBookBloc(searchRepository: context.read()),
       child: Scaffold(
-          appBar: AppBar(
-            title: const Text('Recherche de livre'),
-            centerTitle: true,
+        appBar: AppBar(
+          title: const Text('Recherche de livre'),
+          centerTitle: true,
+        ),
+        body: const Padding(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            children: [SearchWidget(), SizedBox(height: 20), SearchListPage()],
           ),
-          body: const Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(children: [
-                SearchWidget(),
-                SizedBox(height: 20),
-                SearchListPage()
-              ]))),
+        ),
+      ),
     );
   }
 }
@@ -42,9 +42,9 @@ class SearchWidgetState extends State<SearchWidget> {
     return TextField(
       controller: _controller,
       onSubmitted: (search) {
-        context
-            .read<SearchBookBloc>()
-            .add(SearchBookTextSearched(search: search));
+        context.read<SearchBookBloc>().add(
+          SearchBookTextSearched(search: search),
+        );
       },
       decoration: InputDecoration(
         prefixIcon: const Icon(Icons.search),

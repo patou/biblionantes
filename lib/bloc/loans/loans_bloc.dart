@@ -21,7 +21,9 @@ class LoansBloc extends Bloc<LoansEvent, LoansState> {
   final LibraryCardRepository accountRepository;
 
   FutureOr<void> onSelectLoandEvent(
-      SelectLoansEvent event, Emitter<LoansState> emit) {
+    SelectLoansEvent event,
+    Emitter<LoansState> emit,
+  ) {
     var currentState = state;
     if (currentState is LoansList) {
       emit(currentState.selectDocument(event.documentId));
@@ -29,7 +31,9 @@ class LoansBloc extends Bloc<LoansEvent, LoansState> {
   }
 
   FutureOr<void> onEnterSelectionModeLoansEvent(
-      EnterSelectionModeLoansEvent event, Emitter<LoansState> emit) {
+    EnterSelectionModeLoansEvent event,
+    Emitter<LoansState> emit,
+  ) {
     var currentState = state;
     if (currentState is LoansList) {
       emit(currentState.copyWith(isSelectionMode: true));
@@ -37,7 +41,9 @@ class LoansBloc extends Bloc<LoansEvent, LoansState> {
   }
 
   FutureOr<void> onQuitSelectionModeLoansEvent(
-      QuitSelectionModeLoansEvent event, Emitter<LoansState> emit) {
+    QuitSelectionModeLoansEvent event,
+    Emitter<LoansState> emit,
+  ) {
     var currentState = state;
     if (currentState is LoansList) {
       emit(currentState.copyWith(isSelectionMode: false, selectedFlag: {}));
@@ -45,7 +51,9 @@ class LoansBloc extends Bloc<LoansEvent, LoansState> {
   }
 
   FutureOr<void> onLoadLoansEvent(
-      LoadLoansEvent event, Emitter<LoansState> emit) async {
+    LoadLoansEvent event,
+    Emitter<LoansState> emit,
+  ) async {
     try {
       emit(LoansInProgress());
       // On récupère la liste des prêts
@@ -58,13 +66,18 @@ class LoansBloc extends Bloc<LoansEvent, LoansState> {
       print(error);
       print(stackTrace);
       emit(LoansError(error.toString()));
-      await FirebaseCrashlytics.instance
-          .recordError(error, stackTrace, reason: 'onLoadLoansEvent');
+      await FirebaseCrashlytics.instance.recordError(
+        error,
+        stackTrace,
+        reason: 'onLoadLoansEvent',
+      );
     }
   }
 
   FutureOr<void> onChangeGroupByLoansEvent(
-      ChangeGroupByLoansEvent event, Emitter<LoansState> emit) {
+    ChangeGroupByLoansEvent event,
+    Emitter<LoansState> emit,
+  ) {
     var currentState = state;
     if (currentState is LoansList) {
       emit(currentState.copyWith(groupBy: event.groupBy));

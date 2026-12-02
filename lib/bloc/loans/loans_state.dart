@@ -20,11 +20,12 @@ class LoansList extends LoansState {
   final bool isSelectionMode;
   final LoansBookGroupBy groupBy;
 
-  const LoansList(
-      {required this.list,
-      this.selectedFlag = const {},
-      this.isSelectionMode = false,
-      this.groupBy = LoansBookGroupBy.account});
+  const LoansList({
+    required this.list,
+    this.selectedFlag = const {},
+    this.isSelectionMode = false,
+    this.groupBy = LoansBookGroupBy.account,
+  });
 
   LoansList copyWith({
     List<LoansBook>? list,
@@ -46,7 +47,9 @@ class LoansList extends LoansState {
       ..addAll({documentId: !isSelected});
     var isSelectionMode = newSelectedFlag.containsValue(true);
     return copyWith(
-        selectedFlag: newSelectedFlag, isSelectionMode: isSelectionMode);
+      selectedFlag: newSelectedFlag,
+      isSelectionMode: isSelectionMode,
+    );
   }
 
   bool isSelected(String documentId) {

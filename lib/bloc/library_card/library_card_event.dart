@@ -15,8 +15,11 @@ class AddLibraryCardEvent extends LibraryCardEvent {
 
   final String pass;
 
-  AddLibraryCardEvent(
-      {required this.login, required this.name, required this.pass});
+  AddLibraryCardEvent({
+    required this.login,
+    required this.name,
+    required this.pass,
+  });
 }
 
 class RemoveLibraryCardEvent extends LibraryCardEvent {

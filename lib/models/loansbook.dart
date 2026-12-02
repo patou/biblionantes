@@ -1,3 +1,4 @@
+import 'package:biblionantes/models/date_parsing.dart';
 import 'package:biblionantes/models/book.dart';
 import 'package:meta/meta.dart';
 
@@ -26,27 +27,29 @@ class LoansBook extends Book {
     String? imageURL,
     String? ark,
   }) : super(
-          id: id ?? toId(seqNo),
-          title: title,
-          creators: creators,
-          issueCaption: issueCaption,
-          localNumber: localNumber,
-          ark: ark,
-          type: type,
-          imageURL: imageURL,
-        );
+         id: id ?? toId(seqNo),
+         title: title,
+         creators: creators,
+         issueCaption: issueCaption,
+         localNumber: localNumber,
+         ark: ark,
+         type: type,
+         imageURL: imageURL,
+       );
 
   factory LoansBook.fromJson(
-      Map<String, dynamic> json, String account, String login) {
+    Map<String, dynamic> json,
+    String account,
+    String login,
+  ) {
+    final data = (json['data'] as Map<String, dynamic>?) ?? json;
     return LoansBook(
-      seqNo: json['data']['seqNo'] as String,
-      documentNumber: json['data']['documentNumber'],
-      title: json['data']['title'] as String,
-      returnDate: DateTime.parse(json['data']['returnDate']),
-      renewable: json['data']['isRenewable'] as bool,
-      issueCaption: json['data']['issueCaption'] != null
-          ? json['data']['issueCaption'] as String
-          : null,
+      seqNo: data['seqNo']?.toString() ?? '',
+      documentNumber: data['documentNumber']?.toString() ?? '',
+      title: data['title']?.toString() ?? '',
+      returnDate: parseApiDate(data['returnDate']?.toString()),
+      renewable: data['isRenewable'] == true,
+      issueCaption: data['issueCaption']?.toString(),
       account: account,
       login: login,
     );
@@ -99,8 +102,13 @@ class LoansBook extends Book {
   }
 
   @override
-  List<Object?> get props =>
-      [...super.props, account, returnDate, login, renewable];
+  List<Object?> get props => [
+    ...super.props,
+    account,
+    returnDate,
+    login,
+    renewable,
+  ];
 }
 
 /// On ne connais pas l'ID du document dans la liste des prêts et reservation seulement le seqNo.
