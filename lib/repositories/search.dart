@@ -25,6 +25,7 @@ class SearchRepository {
     final response = await client.post('search', data: {
       "query": [search],
       "queryid": "NONE",
+      "sf": "*",
       "includeFacets": false,
       "pageSize": pageSize,
       "pageNo": page,
@@ -80,7 +81,7 @@ class SearchRepository {
         localNumber: summary['LocalNumber']?['value'],
         creators: creators.map((item) => item['value']).join(', '),
         imageURL:
-            'https://catalogue-bm.nantes.fr${summary['imageSource_128']?['value']}');
+            'https://catalogue-bibliotheque.nantes.fr${summary['imageSource_128']?['value']}');
     var details = <Detail>[];
     if (creators.isNotEmpty) {
       details.addAll(creators

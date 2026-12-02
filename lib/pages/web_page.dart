@@ -6,7 +6,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 @RoutePage()
 class WebPage extends StatefulWidget {
-  final String url = 'https://catalogue-bm.nantes.fr/';
+  final String url = 'https://catalogue-bibliotheque.nantes.fr/';
   final String title = 'Recherche de livre';
 
   const WebPage({Key? key}) : super(key: key);

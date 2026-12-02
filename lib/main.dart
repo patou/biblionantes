@@ -3,6 +3,7 @@ import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:biblionantes/repositories/search.dart';
 import 'package:biblionantes/router.dart';
 import 'package:dio/dio.dart';
+import 'package:biblionantes/repositories/inmedia_interceptor.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
@@ -24,12 +25,8 @@ void main() async {
   runApp(BiblioNantesApp());
 }
 
-BaseOptions options = BaseOptions(
-  baseUrl: "https://catalogue-bm.nantes.fr/in/rest/api/",
-  connectTimeout: 5000,
-  receiveTimeout: 3000,
-);
-Dio dio = Dio(options);
+// Cookie de session + en-tete X-InMedia-Authorization signe : voir inmedia_interceptor.dart
+Dio dio = createCatalogueDio();
 
 class BiblioNantesApp extends StatelessWidget {
   final _appRouter = AppRouter();

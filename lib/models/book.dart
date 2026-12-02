@@ -39,7 +39,7 @@ class Book extends Equatable {
           ? json['issueCaption'][0]['value'] as String
           : null,
       imageURL:
-          'https://catalogue-bm.nantes.fr${json['imageSource_128'][0]['value']}',
+          'https://catalogue-bibliotheque.nantes.fr${json['imageSource_128'][0]['value']}',
     );
   }
 
