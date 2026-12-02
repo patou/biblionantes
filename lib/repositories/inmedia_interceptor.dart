@@ -31,10 +31,12 @@ class InMediaInterceptor extends Interceptor {
       });
 
   Future<void> _load() async {
-    final r = await _dio.get<String>('/in/rest/api/settings.js'); // Dio "bootstrap", meme jar
+    final r = await _dio
+        .get<String>('/in/rest/api/settings.js'); // Dio "bootstrap", meme jar
     final txt = r.data ?? '';
     _ckSite = RegExp(r'"ckSite"\s*:\s*"([^"]+)"').firstMatch(txt)?.group(1);
-    _micrositeId = RegExp(r'"mainsite"\s*:\s*"([^"]+)"').firstMatch(txt)?.group(1);
+    _micrositeId =
+        RegExp(r'"mainsite"\s*:\s*"([^"]+)"').firstMatch(txt)?.group(1);
   }
 
   @override
@@ -48,11 +50,11 @@ class InMediaInterceptor extends Interceptor {
     String toSign;
     if (options.method == 'GET') {
       // "?" + parametres bruts (non encodes, sans le "_" anti-cache)
-      toSign = '?' +
-          options.queryParameters.entries
-              .where((e) => e.key != '_')
-              .map((e) => '${e.key}=${e.value}')
-              .join('&');
+      final params = options.queryParameters.entries
+          .where((e) => e.key != '_')
+          .map((e) => '${e.key}=${e.value}')
+          .join('&');
+      toSign = '?$params';
     } else if (options.data is Map || options.data is List) {
       final body = jsonEncode(options.data);
       options.data = body; // on envoie exactement la chaine signee
