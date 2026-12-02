@@ -179,12 +179,32 @@ class LibraryCardRepository {
         ),
       );
     }
-    var list = response.data['items']
+    return _extractAccountPageItems(response.data)
         .map<LoansBook>(
-          (json) => LoansBook.fromJson(json, account.name, account.login),
+          (json) => LoansBook.fromJson(
+            json as Map<String, dynamic>,
+            account.name,
+            account.login,
+          ),
         )
         .toList();
-    return list;
+  }
+
+  List<dynamic> _extractAccountPageItems(dynamic responseData) {
+    if (responseData is Map) {
+      return (responseData['items'] as List?) ?? [];
+    }
+    if (responseData is List) {
+      if (responseData.isNotEmpty &&
+          responseData.first is Map &&
+          (responseData.first as Map).containsKey('items')) {
+        return responseData
+            .expand((page) => ((page as Map)['items'] as List?) ?? [])
+            .toList();
+      }
+      return responseData;
+    }
+    return [];
   }
 
   Future<List<ReservationsBook>> loadReservationsList() async {
@@ -225,13 +245,15 @@ class LibraryCardRepository {
         ),
       );
     }
-    var list = response.data['items']
+    return _extractAccountPageItems(response.data)
         .map<ReservationsBook>(
-          (json) =>
-              ReservationsBook.fromJson(json, account.name, account.login),
+          (json) => ReservationsBook.fromJson(
+            json as Map<String, dynamic>,
+            account.name,
+            account.login,
+          ),
         )
         .toList();
-    return list;
   }
 
   Future<List<LoansBook>> resolveBook(List<LoansBook> books) async {

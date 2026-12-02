@@ -42,15 +42,14 @@ class LoansBook extends Book {
     String account,
     String login,
   ) {
+    final data = (json['data'] as Map<String, dynamic>?) ?? json;
     return LoansBook(
-      seqNo: json['data']['seqNo'] as String,
-      documentNumber: json['data']['documentNumber'],
-      title: json['data']['title'] as String,
-      returnDate: parseApiDate(json['data']['returnDate']),
-      renewable: json['data']['isRenewable'] as bool,
-      issueCaption: json['data']['issueCaption'] != null
-          ? json['data']['issueCaption'] as String
-          : null,
+      seqNo: data['seqNo']?.toString() ?? '',
+      documentNumber: data['documentNumber']?.toString() ?? '',
+      title: data['title']?.toString() ?? '',
+      returnDate: parseApiDate(data['returnDate']?.toString()),
+      renewable: data['isRenewable'] == true,
+      issueCaption: data['issueCaption']?.toString(),
       account: account,
       login: login,
     );
