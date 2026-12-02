@@ -1,3 +1,4 @@
+import 'package:biblionantes/models/date_parsing.dart';
 import 'package:biblionantes/models/book.dart';
 import 'package:meta/meta.dart';
 
@@ -59,8 +60,8 @@ class ReservationsBook extends Book {
       seqNo: json['data']['seqNo'] as String,
       documentNumber: json['data']['document'] ?? '',
       title: json['data']['title'] as String,
-      resvDate: DateTime.parse(json['data']['resvDate']),
-      expiryDate: DateTime.tryParse(json['data']['expiryDate']),
+      resvDate: parseApiDate(json['data']['resvDate']),
+      expiryDate: tryParseApiDate(json['data']['expiryDate']),
       rank: int.parse(json['data']['rank']),
       branchName: json['data']['branch']['desc'],
       branchCode: json['data']['branch']['branchCode'],

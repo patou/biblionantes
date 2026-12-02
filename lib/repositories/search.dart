@@ -1,3 +1,4 @@
+import 'package:biblionantes/models/date_parsing.dart';
 import 'package:biblionantes/models/book.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -182,7 +183,7 @@ class SearchRepository {
                   stat: item['data']['stat'] ?? "",
                   isReserved: item['data']?['isReserved'] == "true",
                   callnumber: item['data']['callnumber'] ?? "",
-                  duedate: DateTime.tryParse(item['data']['dueDate'] ?? ""),
+                  duedate: tryParseApiDate(item['data']['dueDate']),
                 ));
               }));
     }
@@ -198,7 +199,7 @@ class SearchRepository {
                   stat: item['data']['stat'] ?? "",
                   isReserved: item['data']?['isReserved'] == "true",
                   callnumber: item['data']['callnumber'] ?? "",
-                  duedate: DateTime.tryParse(item['data']['dueDate'] ?? ""),
+                  duedate: tryParseApiDate(item['data']['dueDate']),
                 ));
               }));
     }

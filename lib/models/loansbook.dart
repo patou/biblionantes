@@ -1,3 +1,4 @@
+import 'package:biblionantes/models/date_parsing.dart';
 import 'package:biblionantes/models/book.dart';
 import 'package:meta/meta.dart';
 
@@ -42,7 +43,7 @@ class LoansBook extends Book {
       seqNo: json['data']['seqNo'] as String,
       documentNumber: json['data']['documentNumber'],
       title: json['data']['title'] as String,
-      returnDate: DateTime.parse(json['data']['returnDate']),
+      returnDate: parseApiDate(json['data']['returnDate']),
       renewable: json['data']['isRenewable'] as bool,
       issueCaption: json['data']['issueCaption'] != null
           ? json['data']['issueCaption'] as String
