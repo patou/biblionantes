@@ -96,7 +96,8 @@ class InMediaInterceptor extends Interceptor {
   }
 }
 
-Dio createCatalogueDio() {
+/// [adapter] sert aux tests d'integration (fausses reponses, sans reseau).
+Dio createCatalogueDio({HttpClientAdapter? adapter}) {
   final jar = CookieJar();
   final dio = Dio(
     BaseOptions(
@@ -109,6 +110,10 @@ Dio createCatalogueDio() {
   // qui utilise le meme CookieManager.
   final bootstrap = Dio(BaseOptions(baseUrl: catalogueHost))
     ..interceptors.add(CookieManager(jar));
+  if (adapter != null) {
+    dio.httpClientAdapter = adapter;
+    bootstrap.httpClientAdapter = adapter;
+  }
   // InMediaInterceptor doit s'executer avant CookieManager pour initialiser
   // la session (settings.js -> JSESSIONID) avant la lecture du cookie.
   dio.interceptors.add(InMediaInterceptor(bootstrap));

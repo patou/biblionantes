@@ -36,28 +36,32 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   emulator-screenshots:
-    needs: build-apk
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
           show-progress: 'false'
-      - uses: actions/download-artifact@v8
+      - uses: actions/setup-java@v5
         with:
-          name: biblionantes-debug-apk
-          path: build/app/outputs/flutter-apk
+          distribution: 'zulu'
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+      - run: flutter pub get
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run app on emulator
+      - name: Integration tests on emulator (fake catalogue responses)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
           target: google_apis
-          script: ./ci/screenshots.sh
+          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart
       - uses: actions/upload-artifact@v7
         if: always()
         with:
