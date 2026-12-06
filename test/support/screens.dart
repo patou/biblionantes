@@ -64,8 +64,10 @@ void mockSecureStorage(TestWidgetsFlutterBinding binding) {
 Future<void> saveScreenshot(
   WidgetTester tester,
   GlobalKey key,
-  String name,
-) async {
+  String name, {
+  String dir = 'screenshots',
+  double pixelRatio = 2,
+}) async {
   // Laisse le temps de decoder les couvertures (vraie horloge).
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 400)),
@@ -74,9 +76,9 @@ Future<void> saveScreenshot(
   await tester.runAsync(() async {
     final boundary =
         key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: 2);
+    final image = await boundary.toImage(pixelRatio: pixelRatio);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('screenshots/$name.png');
+    final file = File('$dir/$name.png');
     await file.create(recursive: true);
     await file.writeAsBytes(data!.buffer.asUint8List());
   });
