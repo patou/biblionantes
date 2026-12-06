@@ -157,9 +157,21 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
         ),
       ),
       actions: <Widget>[
+        TextButton(
+          style: ButtonStyle(
+            foregroundColor: WidgetStateProperty.all(Colors.black45),
+          ),
+          child: const Text('Annuler'),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
         _loading
             ? const CircularProgressIndicator()
-            : TextButton(
+            : ElevatedButton(
+                style: ButtonStyle(
+                  backgroundColor: WidgetStateProperty.all(Colors.blueAccent),
+                ),
                 child: const Text('Réserver'),
                 onPressed: () async {
                   if (formKey.currentState!.validate()) {
@@ -167,12 +179,6 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
                   }
                 },
               ),
-        TextButton(
-          child: const Text('Annuler'),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
       ],
     );
   }
