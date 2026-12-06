@@ -1,0 +1,45 @@
+:root{--bleu:#2196f3;--bleu-fonce:#0d6efd;--texte:#1f2933;--gris:#52606d;--fond:#f5f8fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texte);background:#fff;line-height:1.6}
+a{color:var(--bleu-fonce)}
+header.site{background:var(--bleu);color:#fff}
+header.site .barre{max-width:1000px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header.site a{color:#fff;text-decoration:none}
+header.site .marque{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem}
+header.site .marque img{width:36px;height:36px;border-radius:8px}
+header.site nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem}
+header.site nav a:hover{text-decoration:underline}
+.hero{background:linear-gradient(180deg,var(--bleu),#1976d2);color:#fff;text-align:center;padding:48px 20px 56px}
+.hero img.logo{width:96px;height:96px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.hero h1{margin:16px 0 8px;font-size:2.2rem}
+.hero p{max-width:640px;margin:0 auto 24px;font-size:1.1rem}
+.boutons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.bouton{display:inline-block;padding:12px 22px;border-radius:999px;font-weight:600;text-decoration:none;background:#fff;color:#0b5cad}
+.bouton.second{background:transparent;color:#fff;border:2px solid #fff}
+.bouton:hover{opacity:.92}
+main{max-width:1000px;margin:0 auto;padding:0 20px}
+section{padding:44px 0}
+section h2{font-size:1.6rem;margin:0 0 18px}
+.fonctions{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.fonction{background:var(--fond);border-radius:14px;padding:18px 20px}
+.fonction h3{margin:0 0 6px;font-size:1.05rem}
+.fonction p{margin:0;color:var(--gris);font-size:.95rem}
+.captures{display:flex;gap:18px;overflow-x:auto;padding:6px 2px 18px;scroll-snap-type:x mandatory}
+.captures figure{margin:0;flex:0 0 auto;width:230px;scroll-snap-align:start}
+.captures img{width:230px;aspect-ratio:9/17;object-fit:cover;object-position:top;border-radius:18px;border:1px solid #d5dde5;box-shadow:0 4px 14px rgba(0,0,0,.12);display:block}
+.captures figcaption{font-size:.85rem;color:var(--gris);margin-top:8px;text-align:center}
+.note{font-size:.85rem;color:var(--gris)}
+.install{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.carte{border:1px solid #d5dde5;border-radius:14px;padding:20px}
+.carte h3{margin:0 0 8px}
+.carte .bouton{background:var(--bleu);color:#fff;margin-top:8px}
+.avertissement{background:#fff8e1;border-left:4px solid #f5b400;padding:12px 16px;border-radius:6px;font-size:.92rem;margin-top:18px}
+footer{background:var(--fond);color:var(--gris);font-size:.9rem;padding:28px 20px;text-align:center}
+footer a{color:var(--gris)}
+.texte{max-width:760px;margin:0 auto;padding:36px 20px 56px}
+.texte h1{font-size:2rem;margin:0 0 6px}
+.texte h2{font-size:1.25rem;margin:30px 0 8px}
+.texte table{border-collapse:collapse;width:100%;font-size:.93rem}
+.texte th,.texte td{border:1px solid #d5dde5;padding:8px 10px;text-align:left;vertical-align:top}
+.texte th{background:var(--fond)}
+@media(max-width:600px){header.site nav{margin-left:0}.hero h1{font-size:1.8rem}}
