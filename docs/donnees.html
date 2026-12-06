@@ -1,0 +1,36 @@
+<!doctype html><html lang="fr"><head><title>Traitement des données, Biblio Nantes</title>
+<meta name="description" content="Quelles données traite l'application Biblio Nantes, où elles vont et pourquoi.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="img/favicon.png"><link rel="stylesheet" href="style.css"></head><body>
+<header class="site"><div class="barre"><a class="marque" href="./"><img src="img/icon.png" alt="">Biblio Nantes</a><nav><a href="./#fonctions">Fonctionnalités</a><a href="./#captures">Captures</a><a href="./#installer">Installer</a><a href="confidentialite.html">Confidentialité</a><a href="donnees.html">Données</a></nav></div></header>
+<div class="texte">
+<h1>Traitement des données</h1>
+<p class="note">Application Biblio Nantes (com.biblionantes). Dernière mise à jour : 6 décembre 2026. Complète la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+<h2>Tableau récapitulatif</h2>
+<table>
+<tr><th>Donnée</th><th>Où elle est stockée</th><th>Où elle est envoyée</th><th>Pourquoi</th></tr>
+<tr><td>Nom de la carte, numéro de carte, mot de passe</td><td>Sur le téléphone, stockage sécurisé Android</td><td>Catalogue de la bibliothèque de Nantes (numéro et mot de passe, pour se connecter)</td><td>Afficher votre compte, vos emprunts et réservations</td></tr>
+<tr><td>Contenu du compte (emprunts, réservations, validité, coordonnées de la carte)</td><td>Affiché à l'écran, non conservé durablement par l'application</td><td>Reçu depuis la bibliothèque, non transmis à l'auteur</td><td>Affichage dans l'application</td></tr>
+<tr><td>Recherches dans le catalogue</td><td>Non conservées</td><td>Catalogue de la bibliothèque de Nantes</td><td>Obtenir les résultats</td></tr>
+<tr><td>Demandes de réservation</td><td>Non conservées</td><td>Catalogue de la bibliothèque de Nantes, à votre demande</td><td>Réserver un document</td></tr>
+<tr><td>Rapports de plantage (trace technique, appareil, version)</td><td>Serveurs Firebase Crashlytics (Google)</td><td>Google, puis consultés par l'auteur</td><td>Corriger les bugs et améliorer la stabilité</td></tr>
+</table>
+<h2>Ce que l'application ne fait pas</h2>
+<ul>
+<li>Pas de compte chez l'auteur, pas de serveur de l'auteur.</li>
+<li>Pas de publicité, pas de mesure d'audience, pas de pistage.</li>
+<li>Pas de vente ni de partage de données avec des tiers à des fins commerciales.</li>
+<li>Pas d'accès à la position, aux contacts, aux photos, au micro ou à l'appareil photo.</li>
+</ul>
+<h2>Sécurité</h2>
+<p>Les échanges avec le catalogue passent en HTTPS. Les cartes sont enregistrées dans le stockage sécurisé du système et ne quittent pas le téléphone, sauf pour se connecter au catalogue de la bibliothèque. Le code de l'application est public : <a href="https://github.com/patou/biblionantes">github.com/patou/biblionantes</a>.</p>
+<h2>Sous-traitants et services tiers</h2>
+<table>
+<tr><th>Service</th><th>Rôle</th><th>Informations</th></tr>
+<tr><td>Bibliothèque municipale de Nantes (catalogue en ligne)</td><td>Fournit le catalogue et le compte lecteur</td><td><a href="https://bm.nantes.fr/home/contacts.html">bm.nantes.fr</a></td></tr>
+<tr><td>Google Firebase Crashlytics</td><td>Reçoit les rapports de plantage</td><td><a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a></td></tr>
+</table>
+<h2>Suppression de vos données</h2>
+<p>Supprimez une carte depuis l'application, ou désinstallez l'application : toutes les cartes enregistrées sont effacées du téléphone. Pour une demande concernant un rapport de plantage, écrivez à <a href="mailto:biblionantes@desaintsteban.fr">biblionantes@desaintsteban.fr</a>.</p>
+</div>
+<footer>Application indépendante, non affiliée à la Bibliothèque municipale de Nantes. Code source ouvert sous licence Apache 2.0 : <a href="https://github.com/patou/biblionantes">github.com/patou/biblionantes</a><br><a href="confidentialite.html">Politique de confidentialité</a> · <a href="donnees.html">Traitement des données</a> · <a href="mailto:biblionantes@desaintsteban.fr">Contact</a></footer>
+</body></html>

@@ -4,6 +4,8 @@
 
 Installation sur play store (version beta) : https://play.google.com/store/apps/details?id=com.biblionantes
 
+Site de présentation : https://patou.github.io/biblionantes/ (sources dans le dossier `docs/`, publié par GitHub Pages)
+
 ## Bibliothèque de Nantes
 
 Application permettant de gérer sur son mobile son compte de bibliothèque à la bibliothèque municipale de Nantes.

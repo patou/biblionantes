@@ -1,0 +1,37 @@
+<!doctype html><html lang="fr"><head><title>Politique de confidentialité, Biblio Nantes</title>
+<meta name="description" content="Politique de confidentialité de l'application Biblio Nantes.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="img/favicon.png"><link rel="stylesheet" href="style.css"></head><body>
+<header class="site"><div class="barre"><a class="marque" href="./"><img src="img/icon.png" alt="">Biblio Nantes</a><nav><a href="./#fonctions">Fonctionnalités</a><a href="./#captures">Captures</a><a href="./#installer">Installer</a><a href="confidentialite.html">Confidentialité</a><a href="donnees.html">Données</a></nav></div></header>
+<div class="texte">
+<h1>Politique de confidentialité</h1>
+<p class="note">Application Biblio Nantes (identifiant Android com.biblionantes). Dernière mise à jour : 6 décembre 2026.</p>
+<h2>Qui est responsable</h2>
+<p>L'application est développée à titre personnel par Patrice de Saint Steban. Contact : <a href="mailto:biblionantes@desaintsteban.fr">biblionantes@desaintsteban.fr</a>. Elle est indépendante de la Bibliothèque municipale de Nantes.</p>
+<h2>En bref</h2>
+<ul>
+<li>L'auteur ne dispose d'aucun serveur et ne reçoit pas vos données de bibliothèque.</li>
+<li>Les informations de vos cartes restent sur votre téléphone.</li>
+<li>Elles ne sont envoyées qu'au catalogue de la bibliothèque de Nantes, pour vous connecter.</li>
+<li>L'application n'a ni publicité, ni outil de mesure d'audience, ni pistage.</li>
+<li>Des rapports de plantage sont envoyés à Firebase Crashlytics (Google).</li>
+</ul>
+<h2>Données que vous saisissez</h2>
+<p>Pour chaque carte ajoutée : le nom que vous lui donnez, le numéro de carte et le mot de passe (par défaut la date de naissance). Ces informations sont enregistrées sur votre téléphone, dans le stockage sécurisé du système (flutter_secure_storage, qui s'appuie sur le Keystore d'Android). Elles ne sont jamais transmises à l'auteur de l'application.</p>
+<h2>Échanges avec la bibliothèque</h2>
+<p>L'application se connecte au catalogue en ligne de la bibliothèque (catalogue-bibliotheque.nantes.fr) pour rechercher des documents, lire votre compte (emprunts, réservations, validité de la carte) et envoyer une réservation lorsque vous le demandez. Le numéro de carte et le mot de passe sont envoyés à ce service pour vous identifier. Ce service est exploité par la bibliothèque, qui applique sa propre politique de confidentialité.</p>
+<h2>Rapports de plantage</h2>
+<p>L'application utilise Firebase Crashlytics, un service de Google, pour recevoir des rapports quand elle plante ou rencontre une erreur. Un rapport contient des informations techniques : trace de l'erreur, modèle de l'appareil, version d'Android et de l'application, état de la mémoire, identifiant d'installation propre à Crashlytics. Il n'est pas lié à votre identité. Pour en savoir plus : <a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a>.</p>
+<h2>Autorisations Android</h2>
+<p>Seule l'autorisation « Internet » est demandée. L'application n'accède ni à votre position, ni à vos contacts, ni à vos photos, ni à votre micro ou appareil photo.</p>
+<h2>Durée de conservation et suppression</h2>
+<p>Les cartes restent sur votre téléphone jusqu'à ce que vous les supprimiez (bouton « Supprimer » sur la carte) ou que vous désinstalliez l'application. Les rapports de plantage sont conservés par Firebase pendant une durée limitée fixée par Google. Pour demander la suppression d'un rapport, écrivez à l'adresse de contact.</p>
+<h2>Vos droits</h2>
+<p>L'auteur ne conserve aucune donnée personnelle vous concernant en dehors d'éventuels rapports de plantage non nominatifs. Vous pouvez néanmoins écrire à l'adresse de contact pour toute question. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr">cnil.fr</a>).</p>
+<h2>Enfants</h2>
+<p>L'application permet d'ajouter la carte d'un enfant. Elle est destinée aux titulaires de cartes ou à leurs parents. Elle ne collecte aucune donnée sur l'enfant en dehors de ce qui est saisi sur le téléphone.</p>
+<h2>Modifications</h2>
+<p>Cette page est mise à jour si le fonctionnement de l'application change. La date de mise à jour figure en haut. L'historique est visible dans le <a href="https://github.com/patou/biblionantes">dépôt public</a>.</p>
+<p><a href="donnees.html">Voir le détail du traitement des données</a></p>
+</div>
+<footer>Application indépendante, non affiliée à la Bibliothèque municipale de Nantes. Code source ouvert sous licence Apache 2.0 : <a href="https://github.com/patou/biblionantes">github.com/patou/biblionantes</a><br><a href="confidentialite.html">Politique de confidentialité</a> · <a href="donnees.html">Traitement des données</a> · <a href="mailto:biblionantes@desaintsteban.fr">Contact</a></footer>
+</body></html>
