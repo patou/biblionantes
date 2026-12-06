@@ -8,13 +8,21 @@ import 'fake_catalogue.dart';
 
 /// Parcours de l'application avec de fausses reponses du catalogue.
 /// Aucune action de reservation ni de renouvellement n'est declenchee.
+/// pumpAndSettle ne finit jamais ici (animations en continu, par exemple un
+/// indicateur de chargement) : on avance le temps de facon fixe.
+Future<void> settle(WidgetTester tester, [int tenths = 20]) async {
+  for (var i = 0; i < tenths; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> shot(WidgetTester tester, String name) async {
-    await tester.pumpAndSettle(const Duration(milliseconds: 500));
+    await settle(tester, 5);
     await binding.convertFlutterSurfaceToImage();
-    await tester.pumpAndSettle();
+    await settle(tester, 10);
     await binding.takeScreenshot(name);
   }
 
@@ -30,44 +38,44 @@ void main() {
     };
 
     await tester.pumpWidget(app.BiblioNantesApp());
-    await tester.pumpAndSettle();
+    await settle(tester, 10);
     await shot(tester, '01-recherche');
 
     await tester.enterText(find.byType(TextField), 'dragons');
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await settle(tester, 15);
     await shot(tester, '02-resultats');
 
     await tester.tap(find.text("L'étoile des dragons").first);
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await settle(tester, 15);
     await shot(tester, '03-detail-ou-le-trouver');
     await tester.tap(find.text('En savoir plus'));
-    await tester.pumpAndSettle();
+    await settle(tester, 10);
     await shot(tester, '04-detail-en-savoir-plus');
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await settle(tester, 10);
 
     await tester.tap(find.text('Mes cartes'));
-    await tester.pumpAndSettle();
+    await settle(tester, 10);
     await shot(tester, '05-cartes-vide');
     await tester.tap(find.text('Ajouter une carte'));
-    await tester.pumpAndSettle();
+    await settle(tester, 10);
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'Carte de démonstration');
     await tester.enterText(fields.at(1), '1234567890');
     await tester.enterText(fields.at(2), '01012000');
-    await tester.pumpAndSettle();
+    await settle(tester, 10);
     await shot(tester, '06-ajout-carte');
     await tester.tap(find.text('Ajouter'));
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await settle(tester, 15);
     await shot(tester, '07-cartes');
 
     await tester.tap(find.text('Livres empruntés'));
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await settle(tester, 15);
     await shot(tester, '08-emprunts');
 
     await tester.tap(find.text('Reservations'));
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await settle(tester, 15);
     await shot(tester, '09-reservations');
   });
 }
