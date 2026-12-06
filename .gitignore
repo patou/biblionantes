@@ -55,3 +55,4 @@ app.*.map.json
 /android/build/
 /ios/Flutter/ephemeral/
 screenshots/
+store-screenshots/

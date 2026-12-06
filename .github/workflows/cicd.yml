@@ -33,6 +33,14 @@ jobs:
           path: screenshots
           if-no-files-found: ignore
           retention-days: 14
+      - name: Publish Play Store screenshots (phone, tablet 7 and 10 inch)
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: play-store-screenshots
+          path: store-screenshots
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Build apk
         run: |
           flutter build apk --debug
