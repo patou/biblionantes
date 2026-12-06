@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:intl/intl.dart';
 
 /// Fausses reponses du catalogue (donnees inventees, aucune donnee reelle).
 class FakeCatalogue implements HttpClientAdapter {
@@ -38,11 +39,16 @@ class FakeCatalogue implements HttpClientAdapter {
       case 'resolveArk':
         body = _info;
       case 'authenticate':
-        body = {'login': '1234567890', 'token': 'demo', 'userid': 'u1'};
+        final raw = options.data;
+        final data = raw is String ? jsonDecode(raw) as Map : raw as Map;
+        final user = data['username'] as String;
+        body = {'login': user, 'token': 'tok-$user', 'userid': 'u-$user'};
       case 'accountSummary':
-        body = _summary;
+        body = _summary(_user(options));
       case 'accountPage':
-        body = q['type'] == 'loans' ? _loans : _reservations;
+        body = q['type'] == 'loans'
+            ? _loans(_user(options))
+            : _reservations(_user(options));
       case 'resolveBySeqNo':
         body = {'resultSet': _books.map(_bookJson).toList()};
       default:
@@ -57,6 +63,15 @@ class FakeCatalogue implements HttpClientAdapter {
     );
   }
 }
+
+/// Le jeton fictif contient le numero de carte : chaque carte a ses donnees.
+String _user(RequestOptions o) {
+  final parts = '${o.headers['X-InMedia-Authorization']}'.split(' ');
+  return parts.length > 1 ? parts[1].replaceFirst('tok-', '') : '';
+}
+
+String _date(int inDays) =>
+    DateFormat('dd/MM/yyyy').format(DateTime.now().add(Duration(days: inDays)));
 
 class _B {
   const _B(this.seq, this.title, this.author, this.type, this.available);
@@ -173,7 +188,7 @@ final _stock = {
     {
       'children': [
         _copy('Médiathèque Jacques Demy', 'Disponible', null),
-        _copy('Bibliothèque Luce Courville', 'Sorti', '19/12/2026'),
+        _copy('Bibliothèque Luce Courville', 'Sorti', _date(12)),
       ],
     },
   ],
@@ -188,55 +203,83 @@ const _info = {
   },
 };
 
-const _summary = {
-  'subscriberId': '1234567890',
-  'firstName': 'Claire',
-  'lastName': 'Martin',
-  'loanCount': 2,
-  'resvCount': 1,
-  'maxLoans': 20,
-  'overdueLoans': 0,
-  'subscriptionDate': '01/09/2024',
-  'sex': 'F',
-  'telephone': '0102030405',
-  'emailAddress': 'claire.martin@example.org',
-  'address1': '12 rue des Halles',
-  'address2': 'Nantes',
-  'postalCode': '44000',
-  'expiryDate': '31/08/2027',
+const _cardClaire = '1234567890';
+const _cardLucas = '9876543210';
+
+Map<String, Object?> _summary(String user) => user == _cardLucas
+    ? {
+        'subscriberId': _cardLucas,
+        'firstName': 'Lucas',
+        'lastName': 'Martin',
+        'loanCount': 2,
+        'resvCount': 1,
+        'maxLoans': 10,
+        'overdueLoans': 0,
+        'subscriptionDate': '05/09/2024',
+        'sex': 'M',
+        'telephone': '0102030405',
+        'emailAddress': 'lucas.martin@example.org',
+        'address1': '12 rue des Halles',
+        'address2': 'Nantes',
+        'postalCode': '44000',
+        'expiryDate': '04/09/2027',
+      }
+    : {
+        'subscriberId': _cardClaire,
+        'firstName': 'Claire',
+        'lastName': 'Martin',
+        'loanCount': 2,
+        'resvCount': 1,
+        'maxLoans': 20,
+        'overdueLoans': 0,
+        'subscriptionDate': '01/09/2024',
+        'sex': 'F',
+        'telephone': '0102030405',
+        'emailAddress': 'claire.martin@example.org',
+        'address1': '12 rue des Halles',
+        'address2': 'Nantes',
+        'postalCode': '44000',
+        'expiryDate': '31/08/2027',
+      };
+
+Map<String, Object?> _loan(
+  String seq,
+  String doc,
+  String title,
+  int inDays,
+  bool renewable,
+) => {
+  'data': {
+    'seqNo': seq,
+    'documentNumber': doc,
+    'title': title,
+    'returnDate': _date(inDays),
+    'isRenewable': renewable,
+  },
 };
 
-const _loans = {
+Map<String, Object?> _loans(String user) => {
+  'items': user == _cardLucas
+      ? [
+          _loan('1104921', 'doc3', 'Les contes du marais', 4, true),
+          _loan('1104917', 'doc4', 'Le dernier phare', 19, false),
+        ]
+      : [
+          _loan('1104920', 'doc1', 'Mathilde et le grand voilier', 4, true),
+          _loan('1104922', 'doc2', "Nantes, histoire d'un port", 26, false),
+        ],
+};
+
+Map<String, Object?> _reservations(String user) => {
   'items': [
     {
       'data': {
-        'seqNo': '1104920',
-        'documentNumber': 'doc1',
-        'title': 'Mathilde et le grand voilier',
-        'returnDate': '19/12/2026',
-        'isRenewable': true,
-      },
-    },
-    {
-      'data': {
-        'seqNo': '1104922',
-        'documentNumber': 'doc2',
-        'title': "Nantes, histoire d'un port",
-        'returnDate': '02/01/2027',
-        'isRenewable': false,
-      },
-    },
-  ],
-};
-
-const _reservations = {
-  'items': [
-    {
-      'data': {
-        'seqNo': '1104918',
-        'document': 'doc3',
-        'title': "Les jardins de l'île",
-        'resvDate': '01/12/2026',
+        'seqNo': user == _cardLucas ? '1104919' : '1104918',
+        'document': user == _cardLucas ? 'doc6' : 'doc5',
+        'title': user == _cardLucas
+            ? 'Voyage au bord de la Loire'
+            : "Les jardins de l'île",
+        'resvDate': _date(-5),
         'rank': 2,
         'branch': {'desc': 'Médiathèque Jacques Demy', 'branchCode': 'MED'},
         'omnidexId': 'omni1',
