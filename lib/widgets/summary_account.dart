@@ -3,6 +3,8 @@ import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:expandable/expandable.dart';
 import 'package:material_ui/material_ui.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as flutter_material;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -54,14 +56,20 @@ class SummaryAccountCard extends StatelessWidget {
             );
           }
           SummeryAccount summary = snapshot.requireData;
-          return ExpandablePanel(
-            header: Text(
-              account.name,
-              textAlign: TextAlign.center,
-              textScaler: const TextScaler.linear(1.5),
+          // expandable utilise le InkWell de flutter/material.dart, qui cherche le
+          // Material de flutter/material.dart (et non celui de material_ui, qui
+          // est celui du Card) : sans ce Material, la carte affiche une erreur.
+          return flutter_material.Material(
+            type: flutter_material.MaterialType.transparency,
+            child: ExpandablePanel(
+              header: Text(
+                account.name,
+                textAlign: TextAlign.center,
+                textScaler: const TextScaler.linear(1.5),
+              ),
+              collapsed: collapsedPanel(summary, account),
+              expanded: expandedPanel(summary, account),
             ),
-            collapsed: collapsedPanel(summary, account),
-            expanded: expandedPanel(summary, account),
           );
         },
       ),
