@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -65,6 +66,11 @@ Future<void> saveScreenshot(
   GlobalKey key,
   String name,
 ) async {
+  // Laisse le temps de decoder les couvertures (vraie horloge).
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 400)),
+  );
+  await tester.pump();
   await tester.runAsync(() async {
     final boundary =
         key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -74,4 +80,74 @@ Future<void> saveScreenshot(
     await file.create(recursive: true);
     await file.writeAsBytes(data!.buffer.asUint8List());
   });
+}
+
+/// Sert les couvertures fictives de test/support/covers/ a la place du reseau.
+/// L'identifiant du livre est lu dans l'URL (id=p::usmarcdef_0001104917).
+R withFakeCovers<R>(R Function() body) =>
+    HttpOverrides.runZoned(body, createHttpClient: (_) => _CoverClient());
+
+class _CoverClient implements HttpClient {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async => _CoverRequest(url);
+}
+
+class _CoverRequest implements HttpClientRequest {
+  _CoverRequest(this.url);
+  final Uri url;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+
+  @override
+  HttpHeaders get headers => _Headers();
+
+  @override
+  Future<HttpClientResponse> close() async {
+    final id = Uri.decodeComponent(url.queryParameters['id'] ?? '');
+    final seq = RegExp(r'(\d+)$').firstMatch(id)?.group(1) ?? '';
+    final file = File('test/support/covers/${int.tryParse(seq) ?? 0}.png');
+    final data = file.existsSync() ? file.readAsBytesSync() : <int>[];
+    return _CoverResponse(data, file.existsSync() ? 200 : 404);
+  }
+}
+
+class _Headers implements HttpHeaders {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _CoverResponse implements HttpClientResponse {
+  _CoverResponse(this.data, this._status);
+  final List<int> data;
+  final int _status;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+
+  @override
+  int get statusCode => _status;
+
+  @override
+  int get contentLength => data.length;
+
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int>)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => Stream<List<int>>.value(data).listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
 }

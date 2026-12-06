@@ -69,21 +69,42 @@ class _B {
 }
 
 const _books = [
+  _B('1104917', 'Le dernier phare', 'Morvan, Élodie [Auteur]', 'Livres', true),
   _B(
-    '1104917',
-    "L'étoile des dragons",
-    'Martin, Alice [Auteur]',
+    '1104918',
+    "Les jardins de l'île",
+    'Lemoine, Thomas [Auteur]',
+    'Livres',
+    false,
+  ),
+  _B(
+    '1104919',
+    'Voyage au bord de la Loire',
+    'Garnier, Sophie [Auteur]',
     'Livres',
     true,
   ),
   _B(
-    '1104918',
-    'Le jardin des licornes',
-    'Durand, Paul [Auteur]',
+    '1104920',
+    'Mathilde et le grand voilier',
+    'Renaud, Julie [Auteur]',
+    'Livres',
+    true,
+  ),
+  _B(
+    '1104921',
+    'Les contes du marais',
+    'Lebrun, Hugo [Auteur]',
+    'Livres',
+    true,
+  ),
+  _B(
+    '1104922',
+    "Nantes, histoire d'un port",
+    'Collectif [Auteur]',
     'Livres',
     false,
   ),
-  _B('1104919', 'Contes de la mer', 'Lefèvre, Claire [Auteur]', 'Livres', true),
 ];
 
 Map<String, Object?> _bookJson(_B b) => {
@@ -120,7 +141,7 @@ Map<String, Object?> _meta(String id) {
       {'name': 'meta.creator', 'value': b.author, 'display': 'Auteur'},
       {
         'name': 'meta.publicationStatement',
-        'value': 'Nantes : Éditions du Port, 2024',
+        'value': 'Nantes : Éditions de la Loire, 2023',
         'display': 'Publication',
       },
       {'name': 'zmatDisplay', 'value': 'Livre', 'display': 'Type de document'},
@@ -152,7 +173,7 @@ final _stock = {
     {
       'children': [
         _copy('Médiathèque Jacques Demy', 'Disponible', null),
-        _copy('Bibliothèque Luce Courville', 'Sorti', '20/12/2026'),
+        _copy('Bibliothèque Luce Courville', 'Sorti', '19/12/2026'),
       ],
     },
   ],
@@ -160,17 +181,17 @@ final _stock = {
 
 const _info = {
   'collectionData': {
-    'abstract': 'Une jeune apprentie découvre un dragon endormi sous la ville.',
-    'descriptionPhysical': '96 p. : ill. en couleur ; 24 cm',
-    'noteTargetAudience': 'À partir de 8 ans',
-    'subjectGeneral': 'Dragons, Romans jeunesse',
+    'abstract': 'Sur une île battue par les vents, une gardienne de phare retrouve le journal de son grand-père.',
+    'descriptionPhysical': '312 p. ; 21 cm',
+    'noteTargetAudience': 'À partir de 12 ans',
+    'subjectGeneral': 'Phares, Romans de mer',
   },
 };
 
 const _summary = {
   'subscriberId': '1234567890',
-  'firstName': 'Camille',
-  'lastName': 'Exemple',
+  'firstName': 'Claire',
+  'lastName': 'Martin',
   'loanCount': 2,
   'resvCount': 1,
   'maxLoans': 20,
@@ -178,8 +199,8 @@ const _summary = {
   'subscriptionDate': '01/09/2024',
   'sex': 'F',
   'telephone': '0102030405',
-  'emailAddress': 'camille@example.org',
-  'address1': '1 rue de l\'Exemple',
+  'emailAddress': 'claire.martin@example.org',
+  'address1': '12 rue des Halles',
   'address2': 'Nantes',
   'postalCode': '44000',
   'expiryDate': '31/08/2027',
@@ -189,19 +210,19 @@ const _loans = {
   'items': [
     {
       'data': {
-        'seqNo': '1104917',
+        'seqNo': '1104920',
         'documentNumber': 'doc1',
-        'title': "L'étoile des dragons",
-        'returnDate': '20/12/2026',
+        'title': 'Mathilde et le grand voilier',
+        'returnDate': '19/12/2026',
         'isRenewable': true,
       },
     },
     {
       'data': {
-        'seqNo': '1104919',
+        'seqNo': '1104922',
         'documentNumber': 'doc2',
-        'title': 'Contes de la mer',
-        'returnDate': '03/01/2027',
+        'title': "Nantes, histoire d'un port",
+        'returnDate': '02/01/2027',
         'isRenewable': false,
       },
     },
@@ -214,7 +235,7 @@ const _reservations = {
       'data': {
         'seqNo': '1104918',
         'document': 'doc3',
-        'title': 'Le jardin des licornes',
+        'title': "Les jardins de l'île",
         'resvDate': '01/12/2026',
         'rank': 2,
         'branch': {'desc': 'Médiathèque Jacques Demy', 'branchCode': 'MED'},

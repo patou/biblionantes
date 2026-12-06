@@ -45,7 +45,7 @@ void main() {
     await settle(tester, 10);
     await shot(tester, '01-recherche');
 
-    await tester.enterText(find.byType(TextField), 'dragons');
+    await tester.enterText(find.byType(TextField), 'loire');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester, 15);
     await shot(tester, '02-resultats');
