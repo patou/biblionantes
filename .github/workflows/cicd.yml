@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           show-progress: 'false'
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: biblionantes-debug-apk
           path: build/app/outputs/flutter-apk
@@ -58,7 +58,7 @@ jobs:
           arch: x86_64
           target: google_apis
           script: ./ci/screenshots.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: emulator-screenshots
