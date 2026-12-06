@@ -19,10 +19,15 @@ Future<void> settle(WidgetTester tester, [int tenths = 20]) async {
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  var converted = false;
   Future<void> shot(WidgetTester tester, String name) async {
     await settle(tester, 5);
-    await binding.convertFlutterSurfaceToImage();
-    await settle(tester, 10);
+    if (!converted) {
+      // A appeler une seule fois.
+      await binding.convertFlutterSurfaceToImage();
+      converted = true;
+      await settle(tester, 10);
+    }
     await binding.takeScreenshot(name);
   }
 
