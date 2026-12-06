@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 1.5.0
+
+* Réactivation de l'utilisation de l'application qui ne fonctionnait plus suite à un changement dans l'API
+* Mise à jour vers la dernière version de Flutter et des libs.
+* Corrections de bugs trouvés
+* Ajouts de tests et de génération de captures d'écran.
+
 ## Version 1.4.0
 
 * Utilise le stockage sécurisé pour sauvegarder les comptes (Attention, il faut resaisir les comptes)
