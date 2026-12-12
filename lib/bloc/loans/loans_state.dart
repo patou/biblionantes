@@ -16,12 +16,14 @@ class LoansInProgress extends LoansState {
 
 class LoansList extends LoansState {
   final List<LoansBook> list;
+  final List<String> failedCardNames;
   final Map<String, bool> selectedFlag;
   final bool isSelectionMode;
   final LoansBookGroupBy groupBy;
 
   const LoansList({
     required this.list,
+    this.failedCardNames = const [],
     this.selectedFlag = const {},
     this.isSelectionMode = false,
     this.groupBy = LoansBookGroupBy.account,
@@ -35,6 +37,7 @@ class LoansList extends LoansState {
   }) {
     return LoansList(
       list: list ?? this.list,
+      failedCardNames: failedCardNames,
       selectedFlag: selectedFlag ?? this.selectedFlag,
       isSelectionMode: isSelectionMode ?? this.isSelectionMode,
       groupBy: groupBy ?? this.groupBy,
@@ -57,7 +60,13 @@ class LoansList extends LoansState {
   }
 
   @override
-  List<Object> get props => [list, selectedFlag, isSelectionMode, groupBy];
+  List<Object> get props => [
+    list,
+    failedCardNames,
+    selectedFlag,
+    isSelectionMode,
+    groupBy,
+  ];
 
   @override
   String toString() {
