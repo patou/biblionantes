@@ -16,28 +16,46 @@ class ReserveBookDialog extends StatefulWidget {
 class ReserveBookDialogState extends State<ReserveBookDialog> {
   String? _account;
   String? _lieu;
-  bool _loading = true;
-  List<ReservationChoices> reservationChoices = [];
+  final _formKey = GlobalKey<FormState>();
+  bool _loadingChoices = false;
+  bool _choicesFailed = false;
+  bool _submitting = false;
+  int _choicesRequest = 0;
+  List<ReservationChoices> _reservationChoices = [];
 
   @override
   void initState() {
     super.initState();
-    loadReservationChoices();
+    final accounts = context.read<LibraryCardRepository>().accounts;
+    if (accounts.isNotEmpty) _loadReservationChoices(accounts.first);
   }
 
-  Future<void> loadReservationChoices() async {
-    var libraryCardRepository = context.read<LibraryCardRepository>();
-    var accounts = libraryCardRepository.accounts;
-    if (accounts.isNotEmpty) {
+  Future<void> _loadReservationChoices(LibraryCard card) async {
+    final request = ++_choicesRequest;
+    setState(() {
+      _account = card.login;
+      _lieu = null;
+      _reservationChoices = [];
+      _loadingChoices = true;
+      _choicesFailed = false;
+    });
+    try {
+      final choices = await context
+          .read<LibraryCardRepository>()
+          .reservationChoices(widget.bookId, card)
+          .timeout(const Duration(seconds: 25));
+      if (!mounted || request != _choicesRequest) return;
       setState(() {
-        _account = accounts[0].login;
+        _reservationChoices = choices;
+        _loadingChoices = false;
+      });
+    } catch (_) {
+      if (!mounted || request != _choicesRequest) return;
+      setState(() {
+        _choicesFailed = true;
+        _loadingChoices = false;
       });
     }
-    var choices = await libraryCardRepository.reservationChoices(widget.bookId);
-    setState(() {
-      reservationChoices = choices;
-      _loading = false;
-    });
   }
 
   @override
@@ -60,50 +78,46 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
         ],
       );
     }
-    final formKey = GlobalKey<FormState>();
+    final canChooseLocation = !_submitting && _reservationChoices.isNotEmpty;
     return AlertDialog(
-      title: const Row(children: [Text("Réserver ce document")]),
+      title: const Text("Réserver ce document"),
+      scrollable: true,
       content: Form(
-        key: formKey,
+        key: _formKey,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              "Avec quel carte ? : ",
+              "Avec quelle carte ?",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             DropdownButtonFormField<String>(
               focusColor: Colors.white,
+              isExpanded: true,
               initialValue: _account,
-              //elevation: 5,
-              style: const TextStyle(color: Colors.white),
               iconEnabledColor: Colors.black,
               items: accounts.map<DropdownMenuItem<String>>((
                 LibraryCard value,
               ) {
                 return DropdownMenuItem<String>(
                   value: value.login,
-                  child: Text(
-                    value.name,
-                    style: const TextStyle(color: Colors.black),
-                  ),
+                  child: Text(value.name, overflow: TextOverflow.ellipsis),
                 );
               }).toList(),
               hint: const Text(
                 "Choisissez une carte",
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
+                overflow: TextOverflow.ellipsis,
               ),
-              onChanged: (String? value) {
-                setState(() {
-                  _account = value;
-                });
-              },
+              onChanged: _submitting
+                  ? null
+                  : (value) {
+                      if (value == null || value == _account) return;
+                      _loadReservationChoices(
+                        accounts.firstWhere((card) => card.login == value),
+                      );
+                    },
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Choisissez une carte';
@@ -112,39 +126,30 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
               },
             ),
             const Text(
-              "Lieu de retrait : ",
+              "Lieu de retrait",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             DropdownButtonFormField<String>(
               focusColor: Colors.white,
+              key: ValueKey(_choicesRequest),
+              isExpanded: true,
               initialValue: _lieu,
-              //elevation: 5,
-              style: const TextStyle(color: Colors.white),
               iconEnabledColor: Colors.black,
-              items: reservationChoices.map<DropdownMenuItem<String>>((
+              items: _reservationChoices.map<DropdownMenuItem<String>>((
                 ReservationChoices value,
               ) {
                 return DropdownMenuItem<String>(
                   value: value.code,
-                  child: Text(
-                    value.name,
-                    style: const TextStyle(color: Colors.black),
-                  ),
+                  child: Text(value.name, overflow: TextOverflow.ellipsis),
                 );
               }).toList(),
               hint: const Text(
                 "Choisissez le lieu de retrait",
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
+                overflow: TextOverflow.ellipsis,
               ),
-              onChanged: (String? value) {
-                setState(() {
-                  _lieu = value;
-                });
-              },
+              onChanged: canChooseLocation
+                  ? (value) => setState(() => _lieu = value)
+                  : null,
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Choisissez un lieu de retrait';
@@ -152,7 +157,17 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
                 return null;
               },
             ),
-            const SizedBox(height: 15),
+            if (_loadingChoices)
+              const Text('Chargement des lieux de retrait…')
+            else if (_choicesFailed)
+              Semantics(
+                liveRegion: true,
+                child: const Text(
+                  'Impossible de charger les lieux de retrait pour cette carte.',
+                ),
+              )
+            else if (_reservationChoices.isEmpty)
+              const Text('Aucun lieu de retrait proposé pour cette carte.'),
           ],
         ),
       ),
@@ -166,19 +181,30 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
             Navigator.of(context).pop();
           },
         ),
-        _loading
-            ? const CircularProgressIndicator()
-            : ElevatedButton(
-                style: ButtonStyle(
-                  backgroundColor: WidgetStateProperty.all(Colors.blueAccent),
-                ),
-                child: const Text('Réserver'),
-                onPressed: () async {
-                  if (formKey.currentState!.validate()) {
-                    await doReserveBook(context);
+        if (_loadingChoices || _submitting)
+          const SizedBox.square(
+            dimension: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        else if (_choicesFailed)
+          TextButton(
+            onPressed: () => _loadReservationChoices(
+              accounts.firstWhere((card) => card.login == _account),
+            ),
+            child: const Text('Réessayer'),
+          )
+        else
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent),
+            onPressed: canChooseLocation
+                ? () async {
+                    if (_formKey.currentState!.validate()) {
+                      await doReserveBook(context);
+                    }
                   }
-                },
-              ),
+                : null,
+            child: const Text('Réserver'),
+          ),
       ],
     );
   }
@@ -186,7 +212,7 @@ class ReserveBookDialogState extends State<ReserveBookDialog> {
   Future<void> doReserveBook(BuildContext context) async {
     try {
       setState(() {
-        _loading = true;
+        _submitting = true;
       });
       bool reserved = await context.read<LibraryCardRepository>().reserveBook(
         _account!,
