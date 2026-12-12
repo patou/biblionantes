@@ -7,6 +7,18 @@ import 'package:intl/intl.dart';
 
 /// Fausses reponses du catalogue (donnees inventees, aucune donnee reelle).
 class FakeCatalogue implements HttpClientAdapter {
+  final rejectedLogins = <String>{};
+  final failedAccountPages = <String>{};
+  bool failMetadata = false;
+
+  ResponseBody _error(int statusCode) => ResponseBody.fromString(
+    '{}',
+    statusCode,
+    headers: {
+      HttpHeaders.contentTypeHeader: ['application/json'],
+    },
+  );
+
   @override
   void close({bool force = false}) {}
 
@@ -42,14 +54,20 @@ class FakeCatalogue implements HttpClientAdapter {
         final raw = options.data;
         final data = raw is String ? jsonDecode(raw) as Map : raw as Map;
         final user = data['username'] as String;
+        if (rejectedLogins.contains(user)) return _error(401);
         body = {'login': user, 'token': 'tok-$user', 'userid': 'u-$user'};
       case 'accountSummary':
         body = _summary(_user(options));
       case 'accountPage':
+        if (failedAccountPages.contains(_user(options))) {
+          body = {'trapLevel': 'Error'};
+          break;
+        }
         body = q['type'] == 'loans'
             ? _loans(_user(options))
             : _reservations(_user(options));
       case 'resolveBySeqNo':
+        if (failMetadata) return _error(503);
         body = {'resultSet': _books.map(_bookJson).toList()};
       default:
         body = <String, Object?>{};

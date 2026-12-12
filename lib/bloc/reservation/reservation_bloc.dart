@@ -16,20 +16,31 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
   }
 
   final LibraryCardRepository accountRepository;
+  int _loadGeneration = 0;
 
   FutureOr<void> onLoadReservationsEvent(
     LoadReservationsEvent event,
     Emitter<ReservationsState> emit,
   ) async {
+    final generation = ++_loadGeneration;
     try {
       emit(ReservationsInProgress());
-      // On récupère la liste des prêts
-      var list = await accountRepository.loadReservationsList();
-      emit(ReservationsList(list));
-      // On complète pour récupérer les infos plus précises des documents.
-      list = await accountRepository.resolveReservableBook(list);
-      emit(ReservationsList(list));
+      final result = await accountRepository.loadReservationsList();
+      if (generation != _loadGeneration) return;
+      emit(
+        ReservationsList(result.items, failedCardNames: result.failedCardNames),
+      );
+
+      final enriched = await accountRepository.resolveReservableBook(
+        result.items,
+      );
+      if (generation == _loadGeneration) {
+        emit(
+          ReservationsList(enriched, failedCardNames: result.failedCardNames),
+        );
+      }
     } catch (error, stackTrace) {
+      if (generation != _loadGeneration) return;
       print(error);
       print(stackTrace);
       emit(ResrvationsError(error.toString()));

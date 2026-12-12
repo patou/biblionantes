@@ -18,11 +18,12 @@ class ReservationsInProgress extends ReservationsState {
 
 class ReservationsList extends ReservationsState {
   final List<ReservationsBook> list;
+  final List<String> failedCardNames;
 
-  ReservationsList(this.list);
+  ReservationsList(this.list, {this.failedCardNames = const []});
 
   @override
-  List<Object> get props => [list];
+  List<Object> get props => [list, failedCardNames];
 }
 
 class ResrvationsError extends ReservationsState {

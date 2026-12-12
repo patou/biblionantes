@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:biblionantes/bloc/reservation/reservation_bloc.dart';
 import 'package:biblionantes/models/reservationsbook.dart';
 import 'package:biblionantes/widgets/book_card.dart';
+import 'package:biblionantes/widgets/card_load_warning.dart';
 import 'package:biblionantes/widgets/no_result_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,31 +19,41 @@ class ReservationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final event = ReservationsBloc(accountRepository: context.read())
-      ..add(LoadReservationsEvent());
-    return BlocProvider.value(
-      value: event,
+    return BlocProvider(
+      create: (context) =>
+          ReservationsBloc(accountRepository: context.read())
+            ..add(LoadReservationsEvent()),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Mes reservations'),
           centerTitle: true,
         ),
         body: BlocBuilder<ReservationsBloc, ReservationsState>(
-          builder: (_, state) {
+          builder: (context, state) {
+            final event = context.read<ReservationsBloc>();
             if (state is ReservationsInProgress) {
               return const Center(child: const CircularProgressIndicator());
             } else if (state is ReservationsList) {
               List<ReservationsBook> list = state.list;
               if (list.isEmpty) {
+                if (state.failedCardNames.isNotEmpty) {
+                  return CardLoadWarning(
+                    cardNames: state.failedCardNames,
+                    onRetry: () => event.add(LoadReservationsEvent()),
+                    child: const Center(
+                      child: Text('Aucune réservation à afficher'),
+                    ),
+                  );
+                }
                 return NoResultWidget(
-                  noResultText: 'Aucune reservations en cours',
+                  noResultText: 'Aucune réservation en cours',
                   retryButtonText: 'Rafraichir',
                   onRetry: () async {
                     event.add(LoadReservationsEvent());
                   },
                 );
               }
-              return RefreshIndicator(
+              final results = RefreshIndicator(
                 onRefresh: () async {
                   event.add(LoadReservationsEvent());
                 },
@@ -82,6 +93,11 @@ class ReservationPage extends StatelessWidget {
                     );
                   },
                 ),
+              );
+              return CardLoadWarning(
+                cardNames: state.failedCardNames,
+                onRetry: () => event.add(LoadReservationsEvent()),
+                child: results,
               );
             } else {
               return NoResultWidget(
