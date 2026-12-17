@@ -20,6 +20,15 @@ class AuthenticateException implements Exception {
   }
 }
 
+class CardListResult<T> {
+  CardListResult(Iterable<T> items, Iterable<String> failedCardNames)
+    : items = List.unmodifiable(items),
+      failedCardNames = List.unmodifiable(failedCardNames);
+
+  final List<T> items;
+  final List<String> failedCardNames;
+}
+
 class LibraryCardRepository {
   static const String accountsListSharedPref = "biblionantes.accounts";
   final Dio client;
@@ -99,6 +108,9 @@ class LibraryCardRepository {
       );
     }
     AuthentInfo authentInfo = AuthentInfo.fromJson(response.data);
+    if (authentInfo.token.isEmpty) {
+      throw AuthenticateException('missing token');
+    }
     lastToken = authentInfo.token;
     tokens[authentInfo.login] = authentInfo.token;
     return authentInfo;
@@ -143,14 +155,26 @@ class LibraryCardRepository {
     _controller.add(accounts);
   }
 
-  Future<List<LoansBook>> loadLoansList() async {
-    var results = await Future.wait(
-      accounts.map((account) {
-        return loadLoansListByAccount(account);
+  Future<CardListResult<T>> _loadForCards<T>(
+    Future<List<T>> Function(LibraryCard) load,
+  ) async {
+    final results = await Future.wait(
+      accounts.map((account) async {
+        try {
+          return (items: await load(account), failedCardName: null);
+        } catch (_) {
+          return (items: <T>[], failedCardName: account.name);
+        }
       }),
     );
-    return results.expand((element) => element).toList();
+    return CardListResult(
+      results.expand((result) => result.items),
+      results.map((result) => result.failedCardName).nonNulls,
+    );
   }
+
+  Future<CardListResult<LoansBook>> loadLoansList() =>
+      _loadForCards(loadLoansListByAccount);
 
   Future<List<LoansBook>> loadLoansListByAccount(LibraryCard account) async {
     print("load ${account.name} ${account.login}");
@@ -192,6 +216,9 @@ class LibraryCardRepository {
 
   List<dynamic> _extractAccountPageItems(dynamic responseData) {
     if (responseData is Map) {
+      if (responseData['trapLevel'] == 'Error') {
+        throw AuthenticateException('unable to load card');
+      }
       return (responseData['items'] as List?) ?? [];
     }
     if (responseData is List) {
@@ -207,14 +234,8 @@ class LibraryCardRepository {
     return [];
   }
 
-  Future<List<ReservationsBook>> loadReservationsList() async {
-    var results = await Future.wait(
-      accounts.map((account) {
-        return loadReservationsListByAccount(account);
-      }),
-    );
-    return results.expand((element) => element).toList();
-  }
+  Future<CardListResult<ReservationsBook>> loadReservationsList() =>
+      _loadForCards(loadReservationsListByAccount);
 
   Future<List<ReservationsBook>> loadReservationsListByAccount(
     LibraryCard account,
@@ -260,7 +281,7 @@ class LibraryCardRepository {
     if (books.isEmpty) {
       return [];
     }
-    var data = await resolveBookBySeqNos(books.map((e) => e.seqNo));
+    final data = await _tryResolveListMetadata(books.map((e) => e.seqNo));
     if (data == null) {
       return books;
     }
@@ -276,7 +297,7 @@ class LibraryCardRepository {
     if (books.isEmpty) {
       return [];
     }
-    var data = await resolveBookBySeqNos(books.map((e) => e.seqNo));
+    final data = await _tryResolveListMetadata(books.map((e) => e.seqNo));
     if (data == null) {
       return books;
     }
@@ -284,6 +305,17 @@ class LibraryCardRepository {
       Book? book = data[loadBook.id];
       return book != null ? loadBook.copyFromBook(book) : loadBook;
     }).toList();
+  }
+
+  Future<Map<String, Book>?> _tryResolveListMetadata(
+    Iterable<String> ids,
+  ) async {
+    try {
+      return await resolveBookBySeqNos(ids);
+    } catch (_) {
+      // Covers and catalogue metadata are optional; keep the account items.
+      return null;
+    }
   }
 
   Future<Map<String, Book>?> resolveBookBySeqNos(Iterable<String> ids) async {

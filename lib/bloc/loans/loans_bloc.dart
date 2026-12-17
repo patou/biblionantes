@@ -19,6 +19,7 @@ class LoansBloc extends Bloc<LoansEvent, LoansState> {
   }
 
   final LibraryCardRepository accountRepository;
+  int _loadGeneration = 0;
 
   FutureOr<void> onSelectLoandEvent(
     SelectLoansEvent event,
@@ -54,15 +55,22 @@ class LoansBloc extends Bloc<LoansEvent, LoansState> {
     LoadLoansEvent event,
     Emitter<LoansState> emit,
   ) async {
+    final generation = ++_loadGeneration;
     try {
       emit(LoansInProgress());
-      // On récupère la liste des prêts
-      var list = await accountRepository.loadLoansList();
-      emit(LoansList(list: list));
-      // On complète pour récupérer les infos plus précises des documents.
-      list = await accountRepository.resolveBook(list);
-      emit(LoansList(list: list));
+      final result = await accountRepository.loadLoansList();
+      if (generation != _loadGeneration) return;
+      emit(
+        LoansList(list: result.items, failedCardNames: result.failedCardNames),
+      );
+
+      final enriched = await accountRepository.resolveBook(result.items);
+      final current = state;
+      if (generation == _loadGeneration && current is LoansList) {
+        emit(current.copyWith(list: enriched));
+      }
     } catch (error, stackTrace) {
+      if (generation != _loadGeneration) return;
       print(error);
       print(stackTrace);
       emit(LoansError(error.toString()));
