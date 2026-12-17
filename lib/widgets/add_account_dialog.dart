@@ -2,6 +2,18 @@ import 'package:biblionantes/bloc/library_card/library_card_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _nonDigit = RegExp(r'[^0-9]');
+
+String? _validateCardNumber(String? value) {
+  if (value == null || value.isEmpty) {
+    return 'Entrez le numéro de la carte';
+  }
+  if ((value.length != 10 && value.length != 14) || _nonDigit.hasMatch(value)) {
+    return 'Le numéro de la carte est de 10 ou 14 chiffres';
+  }
+  return null;
+}
+
 class AddAccountDialog extends StatefulWidget {
   const AddAccountDialog({super.key});
 
@@ -107,15 +119,7 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
                     obscureText: false,
                     focusNode: loginFocus,
                     textInputAction: TextInputAction.next,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Entrez le numéro de la carte';
-                      }
-                      if (value.length != 10) {
-                        return 'Le numéro de la carte est de 10 chiffre';
-                      }
-                      return null;
-                    },
+                    validator: _validateCardNumber,
                     keyboardType: const TextInputType.numberWithOptions(
                       signed: false,
                       decimal: false,
@@ -127,8 +131,8 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
                         20.0,
                         15.0,
                       ),
-                      hintText: "0000000000",
-                      helperText: "Numéro sur votre carte de bibliothèque",
+                      helperText: "10 ou 14 chiffres, zéros initiaux compris",
+                      helperMaxLines: 2,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(32.0),
                       ),
