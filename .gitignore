@@ -56,3 +56,4 @@ app.*.map.json
 /ios/Flutter/ephemeral/
 screenshots/
 store-screenshots/
+/coverage/lcov.info

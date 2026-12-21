@@ -64,7 +64,12 @@ Future<void> _submit(WidgetTester tester, String number) async {
 }
 
 void main() {
-  for (final number in ['1234567890', '00001234567890']) {
+  for (final number in [
+    '1234567890',
+    '12345678901',
+    '1234567890123',
+    '00001234567890',
+  ]) {
     testWidgets('transmet $number sans modifier la saisie', (tester) async {
       final repository = await _openDialog(tester);
       await _submit(tester, number);
@@ -82,15 +87,13 @@ void main() {
 
     for (final number in [
       '123456789',
-      '12345678901',
-      '1234567890123',
       '123456789012345',
       'A234567890',
       '0000A234567890',
     ]) {
       await _submit(tester, number);
       expect(
-        find.text('Le numéro de la carte est de 10 ou 14 chiffres'),
+        find.text('Le numéro de carte doit contenir entre 10 et 14 chiffres.'),
         findsOneWidget,
       );
     }

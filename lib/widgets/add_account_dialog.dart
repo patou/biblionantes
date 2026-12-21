@@ -8,8 +8,8 @@ String? _validateCardNumber(String? value) {
   if (value == null || value.isEmpty) {
     return 'Entrez le numéro de la carte';
   }
-  if ((value.length != 10 && value.length != 14) || _nonDigit.hasMatch(value)) {
-    return 'Le numéro de la carte est de 10 ou 14 chiffres';
+  if (value.length < 10 || value.length > 14 || _nonDigit.hasMatch(value)) {
+    return 'Le numéro de carte doit contenir entre 10 et 14 chiffres.';
   }
   return null;
 }
