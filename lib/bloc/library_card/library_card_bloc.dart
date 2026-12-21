@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:biblionantes/diagnostics.dart';
 import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -62,11 +63,10 @@ class LibraryCardBloc extends Bloc<LibraryCardEvent, AbstractLibraryCardState> {
       );
       emit(AddLibraryCardStateSuccess());
     } catch (error, stackTrace) {
-      print(error);
-      print(stackTrace);
-      emit(AddLibraryCardStateError(error.toString()));
+      final diagnostic = safeDiagnosticMessage(error);
+      emit(AddLibraryCardStateError(diagnostic));
       await FirebaseCrashlytics.instance.recordError(
-        error,
+        diagnostic,
         stackTrace,
         reason: 'onAddLibraryCardEvent',
       );
@@ -82,9 +82,10 @@ class LibraryCardBloc extends Bloc<LibraryCardEvent, AbstractLibraryCardState> {
       await accountRepository.removeLibraryCard(event.libraryCard);
       emit(RemoveLibraryCardStateSuccess());
     } catch (error, stackTrace) {
-      emit(RemoveLibraryCardStateError(error.toString()));
+      final diagnostic = safeDiagnosticMessage(error);
+      emit(RemoveLibraryCardStateError(diagnostic));
       await FirebaseCrashlytics.instance.recordError(
-        error,
+        diagnostic,
         stackTrace,
         reason: 'onRemoveLibraryCardEvent',
       );

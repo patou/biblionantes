@@ -30,7 +30,6 @@ class SummaryAccountCard extends StatelessWidget {
         ),
         builder: (_, snapshot) {
           if (snapshot.hasError) {
-            print(snapshot.error);
             return Column(
               children: [
                 Text(

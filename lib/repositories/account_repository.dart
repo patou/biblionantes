@@ -47,7 +47,6 @@ class LibraryCardRepository {
     List<String> saved = accounts
         .map<String>((e) => e.toSharedPref())
         .toList(growable: false);
-    print(saved.join(","));
     _storage.write(key: accountsListSharedPref, value: saved.join(separator));
   }
 
@@ -153,10 +152,8 @@ class LibraryCardRepository {
   }
 
   Future<List<LoansBook>> loadLoansListByAccount(LibraryCard account) async {
-    print("load ${account.name} ${account.login}");
     if (!tokens.containsKey(account.login) ||
         tokens[account.login]!.isNotEmpty) {
-      print("refresh token ${account.login}");
       await refreshAccountToken(account.login, account.password);
     }
     final response = await client.get(
@@ -219,10 +216,8 @@ class LibraryCardRepository {
   Future<List<ReservationsBook>> loadReservationsListByAccount(
     LibraryCard account,
   ) async {
-    print("load reservations ${account.name} ${account.login}");
     if (!tokens.containsKey(account.login) ||
         tokens[account.login]!.isNotEmpty) {
-      print("refresh token ${account.login}");
       await refreshAccountToken(account.login, account.password);
     }
     final response = await client.get(
@@ -384,7 +379,6 @@ class LibraryCardRepository {
       options: Options(headers: {'Authorization': 'Bearer ${tokens[account]}'}),
     );
     if (response.statusCode != 200 || response.data['errorReponse'] != null) {
-      print("error ${response.data['error']}");
       return Future.error(response.data['error']);
     }
     return response.data['errorCode'] == "SUCCESS";

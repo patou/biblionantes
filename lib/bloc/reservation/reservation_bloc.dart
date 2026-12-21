@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:biblionantes/diagnostics.dart';
 import 'package:biblionantes/models/reservationsbook.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -30,11 +31,10 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
       list = await accountRepository.resolveReservableBook(list);
       emit(ReservationsList(list));
     } catch (error, stackTrace) {
-      print(error);
-      print(stackTrace);
-      emit(ResrvationsError(error.toString()));
+      final diagnostic = safeDiagnosticMessage(error);
+      emit(ResrvationsError(diagnostic));
       await FirebaseCrashlytics.instance.recordError(
-        error,
+        diagnostic,
         stackTrace,
         reason: 'onLoadReservationsEvent',
       );

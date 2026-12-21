@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:biblionantes/diagnostics.dart';
 import 'package:biblionantes/models/book.dart';
 import 'package:biblionantes/repositories/search.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -77,10 +78,10 @@ class SearchBookBloc extends Bloc<SearchBookEvent, SearchBookState> {
       }
       return;
     } catch (error, stackTrace) {
-      print(error.toString());
-      emit(SearchBookErrorState(error: error.toString()));
+      final diagnostic = safeDiagnosticMessage(error);
+      emit(SearchBookErrorState(error: diagnostic));
       await FirebaseCrashlytics.instance.recordError(
-        error,
+        diagnostic,
         stackTrace,
         reason: 'onLoadLoansEvent',
       );
@@ -125,10 +126,10 @@ class SearchBookBloc extends Bloc<SearchBookEvent, SearchBookState> {
         return;
       }
     } catch (error, stackTrace) {
-      print('Error get list item $error \n$stackTrace');
-      emit(SearchBookErrorState(error: error.toString()));
+      final diagnostic = safeDiagnosticMessage(error);
+      emit(SearchBookErrorState(error: diagnostic));
       await FirebaseCrashlytics.instance.recordError(
-        error,
+        diagnostic,
         stackTrace,
         reason: 'onLoadLoansEvent',
       );

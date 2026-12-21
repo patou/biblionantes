@@ -28,7 +28,6 @@ dependencies:
   dio_cookie_manager: ^3.5.0
   intl: ^0.20.3
   shared_preferences: ^2.0.13
-  pretty_dio_logger: ^1.4.0
   equatable: ^3.0.0
   grouped_list: ^6.0.0
   flutter_bloc: ^9.1.2
