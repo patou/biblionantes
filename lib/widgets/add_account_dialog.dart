@@ -54,7 +54,6 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
           Navigator.pop(context);
         }
         if (state is AddLibraryCardStateError) {
-          print(state.error);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text(

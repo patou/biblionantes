@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:biblionantes/diagnostics.dart';
 import 'package:biblionantes/models/loansbook.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -63,11 +64,10 @@ class LoansBloc extends Bloc<LoansEvent, LoansState> {
       list = await accountRepository.resolveBook(list);
       emit(LoansList(list: list));
     } catch (error, stackTrace) {
-      print(error);
-      print(stackTrace);
-      emit(LoansError(error.toString()));
+      final diagnostic = safeDiagnosticMessage(error);
+      emit(LoansError(diagnostic));
       await FirebaseCrashlytics.instance.recordError(
-        error,
+        diagnostic,
         stackTrace,
         reason: 'onLoadLoansEvent',
       );

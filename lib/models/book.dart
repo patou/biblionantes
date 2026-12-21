@@ -1,3 +1,4 @@
+import 'package:biblionantes/diagnostics.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,9 +74,9 @@ class Book extends Equatable {
         return json['meta']['creator'].map((json) => json['value']).join("; ");
       }
     } catch (error, stackTrace) {
-      print(error.toString());
+      final diagnostic = safeDiagnosticMessage(error);
       FirebaseCrashlytics.instance.recordError(
-        error,
+        diagnostic,
         stackTrace,
         reason: 'onLoadLoansEvent',
       );

@@ -1,4 +1,5 @@
 import 'package:biblionantes/bloc/library_card/library_card_bloc.dart';
+import 'package:biblionantes/diagnostics.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:biblionantes/repositories/search.dart';
 import 'package:biblionantes/router.dart';
@@ -8,7 +9,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import 'firebase_options.dart';
 
@@ -18,7 +18,8 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Pass all uncaught errors from the framework to Crashlytics.
-  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  FlutterError.onError = (details) => FirebaseCrashlytics.instance
+      .recordFlutterFatalError(safeFlutterErrorDetails(details));
 
   runApp(BiblioNantesApp());
 }
@@ -37,19 +38,7 @@ ThemeData appTheme() => ThemeData(
 class BiblioNantesApp extends StatelessWidget {
   final _appRouter = AppRouter();
 
-  BiblioNantesApp({super.key}) {
-    dio.interceptors.add(
-      PrettyDioLogger(
-        requestHeader: true,
-        requestBody: false,
-        responseBody: false,
-        responseHeader: false,
-        error: true,
-        compact: true,
-        maxWidth: 90,
-      ),
-    );
-  }
+  BiblioNantesApp({super.key});
 
   // This widget is the root of your application.
   @override
