@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:biblionantes/bloc/loans/loans_bloc.dart';
 import 'package:biblionantes/models/loansbook.dart';
 import 'package:biblionantes/widgets/book_card.dart';
+import 'package:biblionantes/widgets/card_load_warning.dart';
 import 'package:biblionantes/widgets/no_result_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,22 +21,24 @@ class LoansPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final event = LoansBloc(accountRepository: context.read())
-      ..add(LoadLoansEvent());
-    return BlocBuilder<LoansBloc, LoansState>(
-      bloc: event,
-      builder: (buildContext, state) {
-        return Scaffold(
-          appBar: buildAppBar(state, event),
-          floatingActionButton: buildFloatingActionButton(state, event),
-          body: buildBody(state, event, buildContext),
-        );
-      },
+    return BlocProvider(
+      create: (context) =>
+          LoansBloc(accountRepository: context.read())..add(LoadLoansEvent()),
+      child: BlocBuilder<LoansBloc, LoansState>(
+        builder: (context, state) {
+          final event = context.read<LoansBloc>();
+          return Scaffold(
+            appBar: buildAppBar(state, event),
+            floatingActionButton: buildFloatingActionButton(state, event),
+            body: buildBody(state, event, context),
+          );
+        },
+      ),
     );
   }
 
   AppBar buildAppBar(LoansState state, LoansBloc event) {
-    if (state is LoansList) {
+    if (state is LoansList && state.list.isNotEmpty) {
       return AppBar(
         title: const Text('Mes livres empruntés'),
         centerTitle: true,
@@ -85,6 +88,13 @@ class LoansPage extends StatelessWidget {
     } else if (state is LoansList) {
       List<LoansBook> list = state.list;
       if (list.isEmpty) {
+        if (state.failedCardNames.isNotEmpty) {
+          return CardLoadWarning(
+            cardNames: state.failedCardNames,
+            onRetry: () => event.add(LoadLoansEvent()),
+            child: const Center(child: Text('Aucun emprunt à afficher')),
+          );
+        }
         return NoResultWidget(
           noResultText: 'Aucun emprunt en cours',
           retryButtonText: 'Rafraichir',
@@ -93,7 +103,7 @@ class LoansPage extends StatelessWidget {
           },
         );
       }
-      return RefreshIndicator(
+      final results = RefreshIndicator(
         onRefresh: () async {
           event.add(LoadLoansEvent());
         },
@@ -134,6 +144,11 @@ class LoansPage extends StatelessWidget {
             );
           },
         ),
+      );
+      return CardLoadWarning(
+        cardNames: state.failedCardNames,
+        onRetry: () => event.add(LoadLoansEvent()),
+        child: results,
       );
     } else {
       return NoResultWidget(
@@ -189,7 +204,7 @@ class LoansPage extends StatelessWidget {
     LoansState state,
     LoansBloc event,
   ) {
-    if (state is LoansList) {
+    if (state is LoansList && state.list.isNotEmpty) {
       if (state.isSelectionMode) {
         return FloatingActionButton(
           onPressed: () => event.add(QuitSelectionModeLoansEvent()),
