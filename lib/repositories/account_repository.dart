@@ -376,27 +376,32 @@ class LibraryCardRepository {
     return response.data as bool;
   }
 
-  Future<List<ReservationChoices>> reservationChoices(String bookId) async {
-    await refreshTokens();
+  Future<List<ReservationChoices>> reservationChoices(
+    String bookId,
+    LibraryCard card,
+  ) async {
+    final auth = await refreshAccountToken(card.login, card.password);
+    if (auth.token.isEmpty) {
+      throw AuthenticateException('Missing token for reservation choices');
+    }
+    // The account returned by the server can have a normalized login.
+    // Keep the token under the selected card's key for reserveBook as well.
+    tokens[card.login] = auth.token;
     final response = await client.get(
       'reservationChoices',
       queryParameters: {'id': bookId, 'locale': 'fr'},
-      options: Options(
-        headers: {
-          'X-InMedia-Authorization': 'Bearer $lastToken 3', // The header is not the same and not work if there are not 2 tokens with defined value for the second one
-        },
-      ),
+      options: Options(headers: {'Authorization': 'Bearer ${auth.token}'}),
     );
-    if (response.statusCode != 200) {
-      print("error");
-      return Future.error(
-        AuthenticateException(
-          'error occurred when get reservation choices: ${response.statusCode}',
-        ),
-      );
+    final data = response.data;
+    if (response.statusCode != 200 ||
+        data is! Map ||
+        data['branchList'] is! List) {
+      throw const FormatException('Invalid response for reservation choices');
     }
-    return response.data['branchList']
-        .map<ReservationChoices>((json) => ReservationChoices.fromJson(json))
+    return (data['branchList'] as List)
+        .map(
+          (json) => ReservationChoices.fromJson(json as Map<String, dynamic>),
+        )
         .toList();
   }
 

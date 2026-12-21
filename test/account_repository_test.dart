@@ -40,6 +40,58 @@ void main() {
     name: 'Ma carte',
   );
 
+  test('pickup choices authenticate only the selected card', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.com/'));
+    final paths = <String>[];
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          paths.add(options.path);
+          if (options.path == 'authenticate') {
+            expect(options.data['username'], card.login);
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: {'login': 'normalized-login', 'token': 'fake-token'},
+              ),
+            );
+          } else {
+            expect(options.path, 'reservationChoices');
+            expect(options.queryParameters, {'id': 'p::demo', 'locale': 'fr'});
+            expect(options.headers['Authorization'], 'Bearer fake-token');
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: {
+                  'branchList': [
+                    {'branchCode': 'BR', 'branchDesc_fre': 'Démo'},
+                  ],
+                },
+              ),
+            );
+          }
+        },
+      ),
+    );
+    final repo = LibraryCardRepository(client: dio)
+      ..accounts = [
+        const LibraryCard(
+          login: 'other',
+          password: 'fake',
+          userId: 'u2',
+          name: 'Autre',
+        ),
+        card,
+      ]
+      ..lastToken = 'unrelated-old-token';
+    final choices = await repo.reservationChoices('p::demo', card);
+    expect(choices.single.name, 'Démo');
+    expect(repo.tokens[card.login], 'fake-token');
+    expect(paths, ['authenticate', 'reservationChoices']);
+  });
+
   test('loadLoansListByAccount handles List response directly', () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.com/'))
       ..httpClientAdapter = _FakeAdapter([
