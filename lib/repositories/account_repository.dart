@@ -94,7 +94,7 @@ class LibraryCardRepository {
       data: {
         "username": login,
         "password": pass,
-        "birthdate": pass,
+        "birthdate": "",
         "locale": "fr",
       },
     );
