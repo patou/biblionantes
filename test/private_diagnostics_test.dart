@@ -131,18 +131,12 @@ void main() {
 
   test('sends fake credentials and cookie without printing them', () async {
     final adapter = _CatalogueAdapter();
-    final original = app.dio;
     final dio = createCatalogueDio(adapter: adapter);
-    app.dio = dio;
-    final repo = LibraryCardRepository(client: dio);
-    addTearDown(() {
-      repo.dispose();
-      dio.close();
-      app.dio = original;
-    });
+    final repo = LibraryCardRepository(createClient: () => dio);
+    addTearDown(repo.dispose);
 
     final lines = await _capturePrints(() async {
-      app.BiblioNantesApp(); // The old HTTP logger was attached here.
+      app.BiblioNantesApp(createClient: () => dio);
       await repo.addLibraryCards('Carte fictive', _login, _password);
       await repo.loadSummaryAccount(repo.accounts.single);
     });
@@ -183,7 +177,7 @@ void main() {
     const diagnostic = 'DioException (badResponse) HTTP 401';
     final lines = await _capturePrints(() async {
       final bloc = LibraryCardBloc(
-        accountRepository: LibraryCardRepository(client: dio),
+        accountRepository: LibraryCardRepository(createClient: () => dio),
       );
       try {
         final error = bloc.stream.firstWhere(

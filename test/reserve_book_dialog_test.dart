@@ -26,7 +26,7 @@ const _second = LibraryCard(
 );
 
 class _Repo extends LibraryCardRepository {
-  _Repo(this.load) : super(client: Dio());
+  _Repo(this.load) : super(createClient: Dio.new);
 
   final Future<List<ReservationChoices>> Function(LibraryCard card) load;
   final requests = <String>[];

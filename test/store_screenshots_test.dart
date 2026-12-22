@@ -46,7 +46,6 @@ void main() {
       tester.view.physicalSize = Size(a.largeur * a.ratio, a.hauteur * a.ratio);
       tester.view.devicePixelRatio = a.ratio;
       addTearDown(tester.view.reset);
-      app.dio = createCatalogueDio(adapter: FakeCatalogue());
       await withFakeCovers(() => parcours(tester, a));
     });
   }
@@ -63,8 +62,14 @@ Future<void> parcours(WidgetTester tester, Appareil a) async {
     pixelRatio: a.ratio,
   );
 
+  final adapter = FakeCatalogue()..bindTokensToSession = true;
   await tester.pumpWidget(
-    RepaintBoundary(key: key, child: app.BiblioNantesApp()),
+    RepaintBoundary(
+      key: key,
+      child: app.BiblioNantesApp(
+        createClient: () => createCatalogueDio(adapter: adapter),
+      ),
+    ),
   );
   await settle(tester);
 

@@ -9,7 +9,16 @@ import 'package:intl/intl.dart';
 class FakeCatalogue implements HttpClientAdapter {
   final rejectedLogins = <String>{};
   final failedAccountPages = <String>{};
+  final invalidSessionPages = <String>{};
+  final emptyAccountPages = <String>{};
+  bool bindTokensToSession = false;
   bool failMetadata = false;
+  int _nextSession = 0;
+  final _sessionOwners = <String, String>{};
+  static const _invalidSession = {
+    'errorResponse': true,
+    'code': 'INVALID_SESSION',
+  };
 
   ResponseBody _error(int statusCode) => ResponseBody.fromString(
     '{}',
@@ -34,10 +43,19 @@ class FakeCatalogue implements HttpClientAdapter {
         200,
         headers: {
           HttpHeaders.contentTypeHeader: ['text/javascript'],
+          if (bindTokensToSession)
+            HttpHeaders.setCookieHeader: [
+              'JSESSIONID=fake-${++_nextSession}; Path=/',
+            ],
         },
       );
     }
     final q = options.queryParameters;
+    final cookie = options.headers[HttpHeaders.cookieHeader]?.toString();
+    final user = _user(options);
+    final wrongSession =
+        bindTokensToSession &&
+        (cookie == null || _sessionOwners[cookie] != user);
     final Object body;
     switch (options.path) {
       case 'search':
@@ -53,22 +71,39 @@ class FakeCatalogue implements HttpClientAdapter {
       case 'authenticate':
         final raw = options.data;
         final data = raw is String ? jsonDecode(raw) as Map : raw as Map;
-        final user = data['username'] as String;
-        if (rejectedLogins.contains(user)) return _error(401);
-        body = {'login': user, 'token': 'tok-$user', 'userid': 'u-$user'};
+        final login = data['username'] as String;
+        if (rejectedLogins.contains(login)) return _error(401);
+        if (bindTokensToSession && cookie == null) {
+          body = _invalidSession;
+          break;
+        }
+        if (cookie != null) _sessionOwners[cookie] = login;
+        body = {
+          'login': 'normalized-$login',
+          'token': 'tok-$login',
+          'userid': 'u-$login',
+        };
       case 'accountSummary':
-        body = _summary(_user(options));
+        body = wrongSession ? _invalidSession : _summary(user);
       case 'accountPage':
-        if (failedAccountPages.contains(_user(options))) {
+        if (wrongSession || invalidSessionPages.contains(user)) {
+          body = _invalidSession;
+          break;
+        }
+        if (emptyAccountPages.contains(user)) {
+          body = {'items': []};
+          break;
+        }
+        if (failedAccountPages.contains(user)) {
           body = {'trapLevel': 'Error'};
           break;
         }
-        body = q['type'] == 'loans'
-            ? _loans(_user(options))
-            : _reservations(_user(options));
+        body = q['type'] == 'loans' ? _loans(user) : _reservations(user);
       case 'resolveBySeqNo':
         if (failMetadata) return _error(503);
-        body = {'resultSet': _books.map(_bookJson).toList()};
+        body = wrongSession
+            ? _invalidSession
+            : {'resultSet': _books.map(_bookJson).toList()};
       default:
         body = <String, Object?>{};
     }

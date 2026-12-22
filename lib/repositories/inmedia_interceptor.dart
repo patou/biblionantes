@@ -112,8 +112,9 @@ Dio createCatalogueDio({HttpClientAdapter? adapter}) {
     ..interceptors.add(CookieManager(jar));
   if (adapter != null) {
     dio.httpClientAdapter = adapter;
-    bootstrap.httpClientAdapter = adapter;
   }
+  // The bootstrap and API belong to the same client lifecycle.
+  bootstrap.httpClientAdapter = dio.httpClientAdapter;
   // InMediaInterceptor doit s'executer avant CookieManager pour initialiser
   // la session (settings.js -> JSESSIONID) avant la lecture du cookie.
   dio.interceptors.add(InMediaInterceptor(bootstrap));

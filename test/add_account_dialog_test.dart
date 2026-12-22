@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _RecordingRepository extends LibraryCardRepository {
-  _RecordingRepository() : super(client: Dio());
+  _RecordingRepository() : super(createClient: Dio.new);
 
   final submittedLogins = <String>[];
 

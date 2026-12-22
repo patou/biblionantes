@@ -24,9 +24,6 @@ void main() async {
   runApp(BiblioNantesApp());
 }
 
-// Cookie de session + en-tete X-InMedia-Authorization signe : voir inmedia_interceptor.dart
-Dio dio = createCatalogueDio();
-
 /// Theme Material 2 (barre bleue, champs soulignes) comme sur les captures du
 /// README : Flutter 3.x active Material 3 par defaut, ce qui change tout le style.
 ThemeData appTheme() => ThemeData(
@@ -38,7 +35,10 @@ ThemeData appTheme() => ThemeData(
 class BiblioNantesApp extends StatelessWidget {
   final _appRouter = AppRouter();
 
-  BiblioNantesApp({super.key});
+  final Dio Function() _createClient;
+
+  BiblioNantesApp({super.key, Dio Function()? createClient})
+    : _createClient = createClient ?? createCatalogueDio;
 
   // This widget is the root of your application.
   @override
@@ -46,9 +46,14 @@ class BiblioNantesApp extends StatelessWidget {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider(
-          create: (context) => LibraryCardRepository(client: dio),
+          create: (context) =>
+              LibraryCardRepository(createClient: _createClient),
+          dispose: (repository) => repository.dispose(),
         ),
-        RepositoryProvider(create: (context) => SearchRepository(client: dio)),
+        RepositoryProvider(
+          create: (context) => SearchRepository(client: _createClient()),
+          dispose: (repository) => repository.client.close(force: true),
+        ),
       ],
       child: BlocProvider(
         create: (context) =>

@@ -33,7 +33,7 @@ void main() {
   }
 
   testWidgets('parcours leger : recherche, resultats, cartes', (tester) async {
-    app.dio = createCatalogueDio(adapter: FakeCatalogue());
+    final adapter = FakeCatalogue();
     // Les couvertures viennent du vrai site : on ignore leurs erreurs de chargement.
     final previous = FlutterError.onError;
     FlutterError.onError = (details) {
@@ -41,7 +41,11 @@ void main() {
       previous?.call(details);
     };
 
-    await tester.pumpWidget(app.BiblioNantesApp());
+    await tester.pumpWidget(
+      app.BiblioNantesApp(
+        createClient: () => createCatalogueDio(adapter: adapter),
+      ),
+    );
     await settle(tester, 10);
     await shot(tester, '01-recherche');
 
