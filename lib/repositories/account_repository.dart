@@ -5,6 +5,7 @@ import 'package:biblionantes/models/loansbook.dart';
 import 'package:biblionantes/models/reservation.dart';
 import 'package:biblionantes/models/reservationsbook.dart';
 import 'package:biblionantes/models/summery_account.dart';
+import 'package:biblionantes/network/dio_sessions.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -31,18 +32,20 @@ class CardListResult<T> {
 
 class LibraryCardRepository {
   static const String accountsListSharedPref = "biblionantes.accounts";
-  final Dio Function() createClient;
-  final _clients = <String, Dio>{};
+  final DioSessions _sessions;
   final _refreshes = <String, Future<AuthentInfo>>{};
   final _tokens = <String, String>{};
   final _controller = StreamController<List<LibraryCard>>();
   final _storage = const FlutterSecureStorage();
   static const String separator = "\x01";
 
-  LibraryCardRepository({required this.createClient});
+  LibraryCardRepository({required Dio Function() createClient})
+    : this.withSessions(DioSessions(createClient));
+
+  LibraryCardRepository.withSessions(this._sessions);
 
   // A card's token must stay with the client that owns its session cookie.
-  Dio _clientFor(String login) => _clients.putIfAbsent(login, createClient);
+  Dio _clientFor(String login) => _sessions.forCard(login);
 
   Future<void> loadLibraryCards() async {
     accounts = [];
@@ -114,7 +117,9 @@ class LibraryCardRepository {
     _checkAccountResponse(response);
     final auth = AuthentInfo.fromJson(response.data);
     if (auth.token.isEmpty) throw AuthenticateException('missing token');
-    if (identical(_clients[login], client)) _tokens[login] = auth.token;
+    if (_sessions.isCurrentCardClient(login, client)) {
+      _tokens[login] = auth.token;
+    }
     return auth;
   }
 
@@ -151,7 +156,7 @@ class LibraryCardRepository {
   Future<void> removeLibraryCard(LibraryCard libraryCard) async {
     accounts.remove(libraryCard);
     _tokens.remove(libraryCard.login);
-    _clients.remove(libraryCard.login)?.close(force: true);
+    _sessions.closeCard(libraryCard.login);
     await saveLibraryCards();
     _controller.add(accounts);
   }
@@ -312,10 +317,7 @@ class LibraryCardRepository {
   }
 
   void dispose() {
-    for (final client in _clients.values) {
-      client.close(force: true);
-    }
-    _clients.clear();
+    _sessions.closeCards();
     _tokens.clear();
     unawaited(_controller.close());
   }

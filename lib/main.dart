@@ -1,5 +1,6 @@
 import 'package:biblionantes/bloc/library_card/library_card_bloc.dart';
 import 'package:biblionantes/diagnostics.dart';
+import 'package:biblionantes/network/dio_sessions.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:biblionantes/repositories/search.dart';
 import 'package:biblionantes/router.dart';
@@ -46,13 +47,18 @@ class BiblioNantesApp extends StatelessWidget {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider(
+          create: (_) => DioSessions(_createClient),
+          dispose: (sessions) => sessions.dispose(),
+        ),
+        RepositoryProvider(
           create: (context) =>
-              LibraryCardRepository(createClient: _createClient),
+              LibraryCardRepository.withSessions(context.read()),
           dispose: (repository) => repository.dispose(),
         ),
         RepositoryProvider(
-          create: (context) => SearchRepository(client: _createClient()),
-          dispose: (repository) => repository.client.close(force: true),
+          create: (context) => SearchRepository(
+            client: context.read<DioSessions>().publicClient,
+          ),
         ),
       ],
       child: BlocProvider(
