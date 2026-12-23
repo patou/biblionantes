@@ -105,10 +105,10 @@ class LibraryCardRepository {
     final response = await client.post(
       'authenticate',
       data: {
-        'username': login,
-        'password': pass,
-        'birthdate': pass,
-        'locale': 'fr',
+        "username": login,
+        "password": pass,
+        "birthdate": "",
+        "locale": "fr",
       },
     );
     _checkAccountResponse(response);
