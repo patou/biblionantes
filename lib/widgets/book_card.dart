@@ -1,6 +1,24 @@
 import 'package:biblionantes/models/book.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Supplies an alternate cover renderer for all book cards in this subtree.
+class BookCoverOverride extends InheritedWidget {
+  const BookCoverOverride({
+    super.key,
+    required this.buildCover,
+    required super.child,
+  });
+
+  final Widget Function(Book) buildCover;
+
+  static BookCoverOverride? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BookCoverOverride>();
+
+  @override
+  bool updateShouldNotify(BookCoverOverride oldWidget) =>
+      buildCover != oldWidget.buildCover;
+}
+
 class BookCard extends StatelessWidget {
   final Book book;
   final Widget? widget;
@@ -40,9 +58,10 @@ class BookCard extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                book.imageURL != null
-                    ? Image.network(book.imageURL!)
-                    : const Icon(Icons.book),
+                BookCoverOverride.maybeOf(context)?.buildCover(book) ??
+                    (book.imageURL != null
+                        ? Image.network(book.imageURL!)
+                        : const Icon(Icons.book)),
                 if (isSelectedMode)
                   Positioned(
                     top: 5,

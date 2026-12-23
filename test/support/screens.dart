@@ -86,34 +86,20 @@ Future<void> saveScreenshot(
 
 /// Sert les couvertures fictives de test/support/covers/ a la place du reseau.
 /// L'identifiant du livre est lu dans l'URL (id=p::usmarcdef_0001104917).
-R withFakeCovers<R>(R Function() body, {List<int> Function(Uri)? coverBytes}) =>
-    HttpOverrides.runZoned(
-      body,
-      createHttpClient: (_) => _CoverClient(coverBytes ?? _coverFromDisk),
-    );
-
-List<int> _coverFromDisk(Uri url) {
-  final id = Uri.decodeComponent(url.queryParameters['id'] ?? '');
-  final seq = RegExp(r'(\d+)$').firstMatch(id)?.group(1) ?? '';
-  final file = File('test/support/covers/${int.tryParse(seq) ?? 0}.png');
-  return file.existsSync() ? file.readAsBytesSync() : const <int>[];
-}
+R withFakeCovers<R>(R Function() body) =>
+    HttpOverrides.runZoned(body, createHttpClient: (_) => _CoverClient());
 
 class _CoverClient implements HttpClient {
-  _CoverClient(this.coverBytes);
-  final List<int> Function(Uri) coverBytes;
-
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 
   @override
-  Future<HttpClientRequest> getUrl(Uri url) async =>
-      _CoverRequest(() => coverBytes(url));
+  Future<HttpClientRequest> getUrl(Uri url) async => _CoverRequest(url);
 }
 
 class _CoverRequest implements HttpClientRequest {
-  _CoverRequest(this.loadBytes);
-  final List<int> Function() loadBytes;
+  _CoverRequest(this.url);
+  final Uri url;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
@@ -123,8 +109,11 @@ class _CoverRequest implements HttpClientRequest {
 
   @override
   Future<HttpClientResponse> close() async {
-    final data = loadBytes();
-    return _CoverResponse(data, data.isNotEmpty ? 200 : 404);
+    final id = Uri.decodeComponent(url.queryParameters['id'] ?? '');
+    final seq = RegExp(r'(\d+)$').firstMatch(id)?.group(1) ?? '';
+    final file = File('test/support/covers/${int.tryParse(seq) ?? 0}.png');
+    final data = file.existsSync() ? file.readAsBytesSync() : <int>[];
+    return _CoverResponse(data, file.existsSync() ? 200 : 404);
   }
 }
 
@@ -133,7 +122,7 @@ class _Headers implements HttpHeaders {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-class _CoverResponse extends Stream<List<int>> implements HttpClientResponse {
+class _CoverResponse implements HttpClientResponse {
   _CoverResponse(this.data, this._status);
   final List<int> data;
   final int _status;
