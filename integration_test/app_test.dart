@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/support/android_covers.dart';
 import '../test/support/fake_catalogue.dart';
 
 /// Parcours leger sur emulateur (les tests detailles sont dans test/screens_test.dart).
@@ -33,25 +34,40 @@ void main() {
   }
 
   testWidgets('parcours leger : recherche, resultats, cartes', (tester) async {
-    app.dio = createCatalogueDio(adapter: FakeCatalogue());
-    // Les couvertures viennent du vrai site : on ignore leurs erreurs de chargement.
-    final previous = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.library == 'image resource service') return;
-      previous?.call(details);
-    };
+    final fixtures = androidCoverFixtures();
+    var resultCoverFixturesServed = 0;
+    await runAfterOfflineCoverProbe(
+      loadProbe: (probe) async {
+        await tester.pumpWidget(const SizedBox());
+        Object? probeError;
+        await precacheImage(
+          NetworkImage(probe.toString()),
+          tester.element(find.byType(SizedBox)),
+          onError: (error, _) => probeError = error,
+        );
+        expect(probeError, isNull);
+      },
+      runApp: () async {
+        app.dio = createCatalogueDio(adapter: FakeCatalogue());
+        await tester.pumpWidget(app.BiblioNantesApp());
+        await settle(tester, 10);
+        await shot(tester, '01-recherche');
 
-    await tester.pumpWidget(app.BiblioNantesApp());
-    await settle(tester, 10);
-    await shot(tester, '01-recherche');
+        await tester.enterText(find.byType(TextField), 'loire');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settle(tester, 15);
+        expect(resultCoverFixturesServed, greaterThan(0));
+        await shot(tester, '02-resultats');
 
-    await tester.enterText(find.byType(TextField), 'loire');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await settle(tester, 15);
-    await shot(tester, '02-resultats');
-
-    await tester.tap(find.text('Mes cartes'));
-    await settle(tester, 10);
-    await shot(tester, '03-cartes');
+        await tester.tap(find.text('Mes cartes'));
+        await settle(tester, 10);
+        await shot(tester, '03-cartes');
+      },
+      bytesFor: (url) {
+        final data = fixtures(url);
+        if (url.host != 'fixture.invalid') resultCoverFixturesServed++;
+        return data;
+      },
+    );
   });
 }
