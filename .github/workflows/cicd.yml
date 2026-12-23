@@ -79,7 +79,9 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
-          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart
+          script: |
+            dart run integration_test/bundle_cover_fixtures.dart
+            flutter drive --debug --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart --dart-define-from-file=.dart_tool/android-cover-fixtures.json
       - uses: actions/upload-artifact@v7
         if: always()
         with:

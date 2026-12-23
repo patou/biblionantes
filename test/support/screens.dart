@@ -86,20 +86,52 @@ Future<void> saveScreenshot(
 
 /// Sert les couvertures fictives de test/support/covers/ a la place du reseau.
 /// L'identifiant du livre est lu dans l'URL (id=p::usmarcdef_0001104917).
-R withFakeCovers<R>(R Function() body) =>
-    HttpOverrides.runZoned(body, createHttpClient: (_) => _CoverClient());
+R withFakeCovers<R>(R Function() body) => HttpOverrides.runZoned(
+  body,
+  createHttpClient: (_) => _CoverClient(_readCover),
+);
+
+/// Uses Flutter's per-image HTTP hook, independent of the current Zone.
+Future<R> withNetworkImageFixtures<R>(
+  Future<R> Function() body, {
+  required List<int> Function(Uri) bytesFor,
+}) async {
+  final previous = debugNetworkImageHttpClientProvider;
+  debugNetworkImageHttpClientProvider = () => _CoverClient(bytesFor);
+  try {
+    return await body();
+  } finally {
+    debugNetworkImageHttpClientProvider = previous;
+  }
+}
+
+String? fixtureCoverId(Uri url) {
+  final id = url.queryParameters['id'] ?? '';
+  final seq = RegExp(r'(\d+)$').firstMatch(id)?.group(1) ?? '';
+  return int.tryParse(seq)?.toString();
+}
+
+List<int> _readCover(Uri url) {
+  final id = fixtureCoverId(url);
+  final file = File('test/support/covers/$id.png');
+  return file.existsSync() ? file.readAsBytesSync() : const [];
+}
 
 class _CoverClient implements HttpClient {
+  _CoverClient(this.bytesFor);
+  final List<int> Function(Uri) bytesFor;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 
   @override
-  Future<HttpClientRequest> getUrl(Uri url) async => _CoverRequest(url);
+  Future<HttpClientRequest> getUrl(Uri url) async =>
+      _CoverRequest(bytesFor(url));
 }
 
 class _CoverRequest implements HttpClientRequest {
-  _CoverRequest(this.url);
-  final Uri url;
+  _CoverRequest(this.data);
+  final List<int> data;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
@@ -108,13 +140,8 @@ class _CoverRequest implements HttpClientRequest {
   HttpHeaders get headers => _Headers();
 
   @override
-  Future<HttpClientResponse> close() async {
-    final id = Uri.decodeComponent(url.queryParameters['id'] ?? '');
-    final seq = RegExp(r'(\d+)$').firstMatch(id)?.group(1) ?? '';
-    final file = File('test/support/covers/${int.tryParse(seq) ?? 0}.png');
-    final data = file.existsSync() ? file.readAsBytesSync() : <int>[];
-    return _CoverResponse(data, file.existsSync() ? 200 : 404);
-  }
+  Future<HttpClientResponse> close() async =>
+      _CoverResponse(data, data.isNotEmpty ? 200 : 404);
 }
 
 class _Headers implements HttpHeaders {
@@ -122,7 +149,7 @@ class _Headers implements HttpHeaders {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-class _CoverResponse implements HttpClientResponse {
+class _CoverResponse extends Stream<List<int>> implements HttpClientResponse {
   _CoverResponse(this.data, this._status);
   final List<int> data;
   final int _status;
