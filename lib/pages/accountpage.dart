@@ -28,10 +28,12 @@ class AccountPage extends StatelessWidget {
         padding: const EdgeInsets.only(top: 20, bottom: 50),
         itemCount: state.libraryCards.length,
         itemBuilder: (_, index) {
+          final account = state.libraryCards[index];
           return Container(
+            key: ValueKey(account.login),
             margin: const EdgeInsets.only(bottom: 10),
             child: SummaryAccountCard(
-              account: state.libraryCards[index],
+              account: account,
               onDeleteAccount: (account) {
                 _showConfirmDelete(account, context, context.read());
               },
