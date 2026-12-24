@@ -77,10 +77,7 @@ class InMediaInterceptor extends Interceptor {
     } else {
       toSign = options.data?.toString() ?? '';
     }
-    // Compte connecte : l'ancien code mettait 'Authorization: Bearer <token>'.
-    // Le front envoie "Bearer <token|null> <ckSite> <hash>".
-    // Les repositories passent encore 'Authorization: Bearer <token>' ou
-    // 'X-InMedia-Authorization: Bearer <token> 3' : on recupere le token.
+    // L’intercepteur d’authentification fournit le jeton avant la signature.
     String token = 'null';
     final auth =
         options.headers.remove('Authorization') ??

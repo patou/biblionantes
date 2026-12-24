@@ -5,6 +5,7 @@ import 'package:biblionantes/models/loansbook.dart';
 import 'package:biblionantes/models/reservation.dart';
 import 'package:biblionantes/models/reservationsbook.dart';
 import 'package:biblionantes/models/summery_account.dart';
+import 'package:biblionantes/network/authentication_interceptor.dart';
 import 'package:biblionantes/network/dio_sessions.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -33,8 +34,6 @@ class CardListResult<T> {
 class LibraryCardRepository {
   static const String accountsListSharedPref = "biblionantes.accounts";
   final DioSessions _sessions;
-  final _refreshes = <String, Future<AuthentInfo>>{};
-  final _tokens = <String, String>{};
   final _controller = StreamController<List<LibraryCard>>();
   final _storage = const FlutterSecureStorage();
   static const String separator = "\x01";
@@ -44,8 +43,16 @@ class LibraryCardRepository {
 
   LibraryCardRepository.withSessions(this._sessions);
 
-  // A card's token must stay with the client that owns its session cookie.
-  Dio _clientFor(String login) => _sessions.forCard(login);
+  Dio _clientForCard(LibraryCard card) =>
+      _sessions.forCardWithPassword(card.login, card.password);
+
+  Dio _clientFor(String login) {
+    final card = accounts.where((card) => card.login == login).firstOrNull;
+    return card == null ? _sessions.forCard(login) : _clientForCard(card);
+  }
+
+  Options _cardOptions(String login, {String? contentType}) =>
+      Options(extra: {cardNumberExtra: login}, contentType: contentType);
 
   Future<void> loadLibraryCards() async {
     accounts = [];
@@ -95,33 +102,7 @@ class LibraryCardRepository {
   }
 
   Future<AuthentInfo> refreshAccountToken(String login, String pass) =>
-      _refreshes.putIfAbsent(
-        login,
-        () => _authenticate(login, pass).whenComplete(() {
-          _refreshes.remove(login);
-        }),
-      );
-
-  Future<AuthentInfo> _authenticate(String login, String pass) async {
-    final client = _clientFor(login);
-    _tokens.remove(login);
-    final response = await client.post(
-      'authenticate',
-      data: {
-        "username": login,
-        "password": pass,
-        "birthdate": "",
-        "locale": "fr",
-      },
-    );
-    _checkAccountResponse(response);
-    final auth = AuthentInfo.fromJson(response.data);
-    if (auth.token.isEmpty) throw AuthenticateException('missing token');
-    if (_sessions.isCurrentCardClient(login, client)) {
-      _tokens[login] = auth.token;
-    }
-    return auth;
-  }
+      _sessions.authenticate(login, pass);
 
   void _checkAccountResponse(Response<dynamic> response) {
     if (response.statusCode != 200) {
@@ -138,16 +119,12 @@ class LibraryCardRepository {
     }
   }
 
-  Options _authorization(String token) =>
-      Options(headers: {'Authorization': 'Bearer $token'});
-
   Future<SummeryAccount> loadSummaryAccount(LibraryCard card) async {
-    final client = _clientFor(card.login);
-    final auth = await refreshAccountToken(card.login, card.password);
+    final client = _clientForCard(card);
     final response = await client.get(
       'accountSummary',
       queryParameters: {'locale': 'fr'},
-      options: _authorization(auth.token),
+      options: _cardOptions(card.login),
     );
     _checkAccountResponse(response);
     return SummeryAccount.fromJson(response.data);
@@ -155,7 +132,6 @@ class LibraryCardRepository {
 
   Future<void> removeLibraryCard(LibraryCard libraryCard) async {
     accounts.remove(libraryCard);
-    _tokens.remove(libraryCard.login);
     _sessions.closeCard(libraryCard.login);
     await saveLibraryCards();
     _controller.add(accounts);
@@ -217,8 +193,7 @@ class LibraryCardRepository {
     LibraryCard account,
     String type,
   ) async {
-    final client = _clientFor(account.login);
-    final auth = await refreshAccountToken(account.login, account.password);
+    final client = _clientForCard(account);
     final response = await client.get(
       'accountPage',
       queryParameters: {
@@ -227,7 +202,7 @@ class LibraryCardRepository {
         'pageNo': '1',
         'pageSize': '15',
       },
-      options: _authorization(auth.token),
+      options: _cardOptions(account.login),
     );
     _checkAccountResponse(response);
     return _extractAccountPageItems(response.data);
@@ -254,7 +229,10 @@ class LibraryCardRepository {
     if (books.isEmpty) {
       return [];
     }
-    final data = await _tryResolveListMetadata(books.map((e) => e.seqNo));
+    final data = await _tryResolveListMetadata(
+      books.map((e) => e.seqNo),
+      books.first.login,
+    );
     if (data == null) {
       return books;
     }
@@ -270,7 +248,10 @@ class LibraryCardRepository {
     if (books.isEmpty) {
       return [];
     }
-    final data = await _tryResolveListMetadata(books.map((e) => e.seqNo));
+    final data = await _tryResolveListMetadata(
+      books.map((e) => e.seqNo),
+      books.first.login,
+    );
     if (data == null) {
       return books;
     }
@@ -282,25 +263,28 @@ class LibraryCardRepository {
 
   Future<Map<String, Book>?> _tryResolveListMetadata(
     Iterable<String> ids,
+    String cardNumber,
   ) async {
     try {
-      return await resolveBookBySeqNos(ids);
+      return await resolveBookBySeqNos(ids, cardNumber: cardNumber);
     } catch (_) {
       // Covers and catalogue metadata are optional; keep the account items.
       return null;
     }
   }
 
-  Future<Map<String, Book>?> resolveBookBySeqNos(Iterable<String> ids) async {
-    // Metadata is optional. Keep the chosen token with its own client.
-    final session = _tokens.entries.firstOrNull;
-    if (session == null) return null;
-    final response = await _clientFor(session.key).post(
+  Future<Map<String, Book>?> resolveBookBySeqNos(
+    Iterable<String> ids, {
+    String? cardNumber,
+  }) async {
+    final login = cardNumber ?? accounts.firstOrNull?.login;
+    if (login == null) return null;
+    final response = await _clientFor(login).post(
       'resolveBySeqNo',
       data: {"locale": "fr", "ids": ids.join(",")},
-      options: Options(
+      options: _cardOptions(
+        login,
         contentType: Headers.formUrlEncodedContentType,
-        headers: {'X-InMedia-Authorization': 'Bearer ${session.value} 3'},
       ),
     );
     if (response.statusCode != 200 || response.data['resultSet'] == null) {
@@ -318,17 +302,14 @@ class LibraryCardRepository {
 
   void dispose() {
     _sessions.closeCards();
-    _tokens.clear();
     unawaited(_controller.close());
   }
 
   Future<bool> renewBook(String account, String documentNumber) async {
-    final token = _tokens[account];
-    if (token == null) return false;
     final response = await _clientFor(account).get(
       'renewLoan',
       queryParameters: {'documentId': documentNumber},
-      options: _authorization(token),
+      options: _cardOptions(account),
     );
     if (response.statusCode != 200 || response.data['extended'] == null) {
       print("error renewBook");
@@ -343,8 +324,6 @@ class LibraryCardRepository {
     String branchCode,
     String omnidexId,
   ) async {
-    final token = _tokens[account];
-    if (token == null) return false;
     final response = await _clientFor(account).get(
       'cancelReservation',
       queryParameters: {
@@ -352,7 +331,7 @@ class LibraryCardRepository {
         'pickupBranch': branchCode,
         'omnidexId': omnidexId,
       },
-      options: _authorization(token),
+      options: _cardOptions(account),
     );
     if (response.statusCode != 200) {
       print("error cancelReservationBook");
@@ -365,12 +344,11 @@ class LibraryCardRepository {
     String bookId,
     LibraryCard card,
   ) async {
-    final client = _clientFor(card.login);
-    final auth = await refreshAccountToken(card.login, card.password);
+    final client = _clientForCard(card);
     final response = await client.get(
       'reservationChoices',
       queryParameters: {'id': bookId, 'locale': 'fr'},
-      options: Options(headers: {'Authorization': 'Bearer ${auth.token}'}),
+      options: _cardOptions(card.login),
     );
     final data = response.data;
     if (response.statusCode != 200 ||
@@ -390,12 +368,10 @@ class LibraryCardRepository {
     String location,
     String documentId,
   ) async {
-    final token = _tokens[account];
-    if (token == null) return false;
     final response = await _clientFor(account).get(
       'makeReservation',
       queryParameters: {'id': documentId, 'branch': location, 'locale': 'fr'},
-      options: _authorization(token),
+      options: _cardOptions(account),
     );
     if (response.statusCode != 200 || response.data['errorReponse'] != null) {
       return Future.error(response.data['error']);

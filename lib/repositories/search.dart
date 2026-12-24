@@ -1,5 +1,6 @@
 import 'package:biblionantes/models/date_parsing.dart';
 import 'package:biblionantes/models/book.dart';
+import 'package:biblionantes/network/authentication_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,6 +38,7 @@ class SearchRepository {
         "pageNo": page,
         "locale": "fr",
       },
+      options: Options(extra: {cardNumberExtra: null}),
     );
     if (response.statusCode != 200) {
       print("error");
@@ -60,6 +62,7 @@ class SearchRepository {
     final response = await client.get(
       'stockAvailabilityFor',
       queryParameters: {"iids": ids},
+      options: Options(extra: {cardNumberExtra: null}),
     );
     if (response.statusCode != 200) {
       print("error");
@@ -75,6 +78,7 @@ class SearchRepository {
     final response = await client.get(
       'notice',
       queryParameters: {'id': id, 'aspect': 'Meta'},
+      options: Options(extra: {cardNumberExtra: null}),
     );
     if (response.statusCode != 200) {
       print("error");
@@ -143,6 +147,7 @@ class SearchRepository {
     final response = await client.get(
       'resolveArk',
       queryParameters: {'ark': ark},
+      options: Options(extra: {cardNumberExtra: null}),
     );
     if (response.statusCode != 200) {
       print("error");
@@ -227,6 +232,7 @@ class SearchRepository {
     final response = await client.get(
       'notice',
       queryParameters: {'id': id, 'aspect': 'Stock', 'locale': 'fr'},
+      options: Options(extra: {cardNumberExtra: null}),
     );
     if (response.statusCode != 200) {
       print("error");
