@@ -5,7 +5,7 @@ import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:biblionantes/repositories/search.dart';
 import 'package:biblionantes/router.dart';
 import 'package:dio/dio.dart';
-import 'package:biblionantes/repositories/inmedia_interceptor.dart';
+import 'package:biblionantes/network/inmedia_interceptor.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:material_ui/material_ui.dart';

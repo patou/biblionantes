@@ -2,7 +2,7 @@ import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/pages/loanspage.dart';
 import 'package:biblionantes/pages/reservationpage.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
-import 'package:biblionantes/repositories/inmedia_interceptor.dart';
+import 'package:biblionantes/network/inmedia_interceptor.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

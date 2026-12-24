@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:biblionantes/network/authentication_interceptor.dart';
 import 'package:biblionantes/network/dio_sessions.dart';
-import 'package:biblionantes/repositories/inmedia_interceptor.dart';
+import 'package:biblionantes/network/inmedia_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

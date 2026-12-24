@@ -6,7 +6,7 @@ import 'package:biblionantes/bloc/library_card/library_card_bloc.dart';
 import 'package:biblionantes/diagnostics.dart';
 import 'package:biblionantes/main.dart' as app;
 import 'package:biblionantes/repositories/account_repository.dart';
-import 'package:biblionantes/repositories/inmedia_interceptor.dart';
+import 'package:biblionantes/network/inmedia_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart';
