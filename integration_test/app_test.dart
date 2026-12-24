@@ -1,5 +1,5 @@
 import 'package:biblionantes/main.dart' as app;
-import 'package:biblionantes/repositories/inmedia_interceptor.dart';
+import 'package:biblionantes/network/inmedia_interceptor.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -48,8 +48,12 @@ void main() {
         expect(probeError, isNull);
       },
       runApp: () async {
-        app.dio = createCatalogueDio(adapter: FakeCatalogue());
-        await tester.pumpWidget(app.BiblioNantesApp());
+        final adapter = FakeCatalogue();
+        await tester.pumpWidget(
+          app.BiblioNantesApp(
+            createClient: () => createCatalogueDio(adapter: adapter),
+          ),
+        );
         await settle(tester, 10);
         await shot(tester, '01-recherche');
 

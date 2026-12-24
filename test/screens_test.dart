@@ -1,5 +1,5 @@
 import 'package:biblionantes/main.dart' as app;
-import 'package:biblionantes/repositories/inmedia_interceptor.dart';
+import 'package:biblionantes/network/inmedia_interceptor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,7 +30,6 @@ void main() {
     tester.view.physicalSize = const Size(800, 1900);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    app.dio = createCatalogueDio(adapter: FakeCatalogue());
 
     // Les couvertures sont des images fictives dessinees pour les tests.
     await withFakeCovers(() => parcours(tester, binding));
@@ -42,8 +41,14 @@ Future<void> parcours(
   TestWidgetsFlutterBinding binding,
 ) async {
   final key = GlobalKey();
+  final adapter = FakeCatalogue()..bindTokensToSession = true;
   await tester.pumpWidget(
-    RepaintBoundary(key: key, child: app.BiblioNantesApp()),
+    RepaintBoundary(
+      key: key,
+      child: app.BiblioNantesApp(
+        createClient: () => createCatalogueDio(adapter: adapter),
+      ),
+    ),
   );
   await settle(tester);
   await saveScreenshot(tester, key, '01-recherche');

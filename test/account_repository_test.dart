@@ -13,6 +13,8 @@ class _FakeAdapter implements HttpClientAdapter {
 
   _FakeAdapter(this.payload);
 
+  static final _auth = {'login': 'normalized', 'token': 'fake-token'};
+
   @override
   void close({bool force = false}) {}
 
@@ -23,7 +25,7 @@ class _FakeAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     return ResponseBody.fromString(
-      jsonEncode(payload),
+      jsonEncode(options.path == 'authenticate' ? _auth : payload),
       200,
       headers: {
         HttpHeaders.contentTypeHeader: ['application/json'],
@@ -75,7 +77,7 @@ void main() {
         },
       ),
     );
-    final repo = LibraryCardRepository(client: dio)
+    final repo = LibraryCardRepository(createClient: () => dio)
       ..accounts = [
         const LibraryCard(
           login: 'other',
@@ -84,11 +86,9 @@ void main() {
           name: 'Autre',
         ),
         card,
-      ]
-      ..lastToken = 'unrelated-old-token';
+      ];
     final choices = await repo.reservationChoices('p::demo', card);
     expect(choices.single.name, 'Démo');
-    expect(repo.tokens[card.login], 'fake-token');
     expect(paths, ['authenticate', 'reservationChoices']);
   });
 
@@ -106,8 +106,7 @@ void main() {
         },
       ]);
 
-    final repo = LibraryCardRepository(client: dio);
-    repo.tokens[card.login] = '';
+    final repo = LibraryCardRepository(createClient: () => dio);
 
     final loans = await repo.loadLoansListByAccount(card);
     expect(loans, hasLength(1));
@@ -119,8 +118,7 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.com/'))
       ..httpClientAdapter = _FakeAdapter([]);
 
-    final repo = LibraryCardRepository(client: dio);
-    repo.tokens[card.login] = '';
+    final repo = LibraryCardRepository(createClient: () => dio);
 
     final loans = await repo.loadLoansListByAccount(card);
     expect(loans, isEmpty);
@@ -144,8 +142,7 @@ void main() {
         ],
       });
 
-    final repo = LibraryCardRepository(client: dio);
-    repo.tokens[card.login] = '';
+    final repo = LibraryCardRepository(createClient: () => dio);
 
     final resvs = await repo.loadReservationsListByAccount(card);
     expect(resvs, hasLength(1));
@@ -187,13 +184,8 @@ void main() {
           ],
         });
 
-      final repo = LibraryCardRepository(client: dio);
-      repo.lastToken = 'tok1';
-
-      final loans = await repo
-          .loadLoansListByAccount(card)
-          .catchError((_) => <LoansBook>[]);
-      expect(loans, isEmpty);
+      final repo = LibraryCardRepository(createClient: () => dio);
+      await repo.refreshAccountToken(card.login, card.password);
 
       final resolved = await repo.resolveBook([
         LoansBook(

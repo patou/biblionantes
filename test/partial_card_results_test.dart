@@ -2,7 +2,7 @@ import 'package:biblionantes/models/summery_account.dart';
 import 'package:biblionantes/pages/loanspage.dart';
 import 'package:biblionantes/pages/reservationpage.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
-import 'package:biblionantes/repositories/inmedia_interceptor.dart';
+import 'package:biblionantes/network/inmedia_interceptor.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,6 +36,9 @@ void main() {
         ? 'Les contes du marais'
         : 'Voyage au bord de la Loire';
     const warning = 'Impossible de charger la carte : Carte de Lucas';
+    final trueEmptyLabel = loans
+        ? 'Aucun emprunt en cours'
+        : 'Aucune réservation en cours';
     final emptyLabel = loans
         ? 'Aucun emprunt à afficher'
         : 'Aucune réservation à afficher';
@@ -66,14 +69,12 @@ void main() {
     testWidgets(
       '$label : affiche la carte valide, signale l’autre et permet de réessayer',
       (tester) async {
-        final fake = FakeCatalogue()..failMetadata = true;
-        if (loans) {
-          fake.rejectedLogins.add(lucas.login);
-        } else {
-          fake.failedAccountPages.add(lucas.login);
-        }
+        final fake = FakeCatalogue()
+          ..failMetadata = true
+          ..bindTokensToSession = true
+          ..invalidSessionPages.add(lucas.login);
         final repository = LibraryCardRepository(
-          client: createCatalogueDio(adapter: fake),
+          createClient: () => createCatalogueDio(adapter: fake),
         )..accounts = [lucas, claire];
         final key = GlobalKey();
         await show(tester, repository, key);
@@ -100,8 +101,7 @@ void main() {
           expect(find.text(warning), findsOneWidget);
         }
 
-        fake.rejectedLogins.clear();
-        fake.failedAccountPages.clear();
+        fake.invalidSessionPages.clear();
         await tester.tap(find.byTooltip('Réessayer'));
         await tester.pumpAndSettle();
         expect(find.text(validBook), findsOneWidget);
@@ -114,9 +114,10 @@ void main() {
       '$label : distingue toutes les cartes en erreur d’une liste vide',
       (tester) async {
         final fake = FakeCatalogue()
-          ..rejectedLogins.addAll([claire.login, lucas.login]);
+          ..bindTokensToSession = true
+          ..invalidSessionPages.addAll([claire.login, lucas.login]);
         final repository = LibraryCardRepository(
-          client: createCatalogueDio(adapter: fake),
+          createClient: () => createCatalogueDio(adapter: fake),
         )..accounts = [claire, lucas];
         await show(tester, repository, GlobalKey());
 
@@ -127,7 +128,16 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(emptyLabel), findsOneWidget);
+        expect(find.text(trueEmptyLabel), findsNothing);
         expect(find.byTooltip('Réessayer'), findsOneWidget);
+
+        fake.invalidSessionPages.clear();
+        fake.emptyAccountPages.addAll([claire.login, lucas.login]);
+        await tester.tap(find.byTooltip('Réessayer'));
+        await tester.pumpAndSettle();
+        expect(find.text(emptyLabel), findsNothing);
+        expect(find.text(trueEmptyLabel), findsOneWidget);
+        expect(find.byTooltip('Réessayer'), findsNothing);
       },
     );
   }

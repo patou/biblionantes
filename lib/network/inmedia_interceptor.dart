@@ -77,10 +77,7 @@ class InMediaInterceptor extends Interceptor {
     } else {
       toSign = options.data?.toString() ?? '';
     }
-    // Compte connecte : l'ancien code mettait 'Authorization: Bearer <token>'.
-    // Le front envoie "Bearer <token|null> <ckSite> <hash>".
-    // Les repositories passent encore 'Authorization: Bearer <token>' ou
-    // 'X-InMedia-Authorization: Bearer <token> 3' : on recupere le token.
+    // L’intercepteur d’authentification fournit le jeton avant la signature.
     String token = 'null';
     final auth =
         options.headers.remove('Authorization') ??
@@ -112,8 +109,9 @@ Dio createCatalogueDio({HttpClientAdapter? adapter}) {
     ..interceptors.add(CookieManager(jar));
   if (adapter != null) {
     dio.httpClientAdapter = adapter;
-    bootstrap.httpClientAdapter = adapter;
   }
+  // The bootstrap and API belong to the same client lifecycle.
+  bootstrap.httpClientAdapter = dio.httpClientAdapter;
   // InMediaInterceptor doit s'executer avant CookieManager pour initialiser
   // la session (settings.js -> JSESSIONID) avant la lecture du cookie.
   dio.interceptors.add(InMediaInterceptor(bootstrap));

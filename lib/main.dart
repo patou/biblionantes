@@ -1,10 +1,11 @@
 import 'package:biblionantes/bloc/library_card/library_card_bloc.dart';
 import 'package:biblionantes/diagnostics.dart';
+import 'package:biblionantes/network/dio_sessions.dart';
 import 'package:biblionantes/repositories/account_repository.dart';
 import 'package:biblionantes/repositories/search.dart';
 import 'package:biblionantes/router.dart';
 import 'package:dio/dio.dart';
-import 'package:biblionantes/repositories/inmedia_interceptor.dart';
+import 'package:biblionantes/network/inmedia_interceptor.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,9 +25,6 @@ void main() async {
   runApp(BiblioNantesApp());
 }
 
-// Cookie de session + en-tete X-InMedia-Authorization signe : voir inmedia_interceptor.dart
-Dio dio = createCatalogueDio();
-
 /// Theme Material 2 (barre bleue, champs soulignes) comme sur les captures du
 /// README : Flutter 3.x active Material 3 par defaut, ce qui change tout le style.
 ThemeData appTheme() => ThemeData(
@@ -38,7 +36,10 @@ ThemeData appTheme() => ThemeData(
 class BiblioNantesApp extends StatelessWidget {
   final _appRouter = AppRouter();
 
-  BiblioNantesApp({super.key});
+  final Dio Function() _createClient;
+
+  BiblioNantesApp({super.key, Dio Function()? createClient})
+    : _createClient = createClient ?? createCatalogueDio;
 
   // This widget is the root of your application.
   @override
@@ -46,9 +47,19 @@ class BiblioNantesApp extends StatelessWidget {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider(
-          create: (context) => LibraryCardRepository(client: dio),
+          create: (_) => DioSessions(_createClient),
+          dispose: (sessions) => sessions.dispose(),
         ),
-        RepositoryProvider(create: (context) => SearchRepository(client: dio)),
+        RepositoryProvider(
+          create: (context) =>
+              LibraryCardRepository.withSessions(context.read()),
+          dispose: (repository) => repository.dispose(),
+        ),
+        RepositoryProvider(
+          create: (context) => SearchRepository(
+            client: context.read<DioSessions>().publicClient,
+          ),
+        ),
       ],
       child: BlocProvider(
         create: (context) =>
