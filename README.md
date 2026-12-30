@@ -20,22 +20,7 @@ Application permettant de gérer sur son mobile son compte de bibliothèque à l
 ![Liste des emprunts](./images/emprunt.png)
 ![Detail d'un ligne](./images/detail.png)
 
-## Getting Started
+## Développement et contribution
 
-Utiliser Android Studio, et lancer l'application en mode Android ou IOS.
-
-
-## Developpement
-
-Les requêtes du catalogue utilisent `extra['cardNumber']` : le numéro de carte
-pour un compte, ou `null` pour les recherches publiques. `DioSessions` conserve
-un client et un cookie distincts par carte, ainsi qu'une session publique.
-L'intercepteur d'authentification obtient et conserve le jeton de chaque carte,
-puis le renouvelle après une réponse HTTP 401 ou `INVALID_SESSION` avant de
-réessayer une fois la requête lorsqu'elle peut être rejouée.
-
-Lorsque l'on modifier une route (ajout de parametre, nouvelles routes, etc...), il faut relancer la commande suivante.
-
-```sh
-dart run build_runner build
-```
+Consultez [CONTRIBUTING.md](./CONTRIBUTING.md) pour configurer l'environnement,
+développer l'application et préparer une release.
