@@ -20,6 +20,13 @@ flutter pub get
 flutter run
 ```
 
+Sur Android, les variantes de développement utilisent l'identifiant
+`com.biblionantes.test`, tandis que les variantes release utilisent
+`com.biblionantes`. Les deux applications peuvent ainsi être installées
+simultanément sur le même téléphone.
+La variante debug affiche un badge rouge « T » sur son icône pour la
+distinguer de la release.
+
 ### Architecture réseau
 
 Les requêtes du catalogue utilisent `extra['cardNumber']` : le numéro de carte
