@@ -147,7 +147,8 @@ Après exécution du workflow, vérifier :
 
 - que tous les jobs sont verts ;
 - que la release GitHub porte le bon tag ;
-- que l'APK et l'AAB sont joints à la release ;
+- que l'APK `biblionantes-<version>.apk` et l'AAB
+  `biblionantes-<version>.aab` sont joints à la release ;
 - que les binaires peuvent être ouverts et installés ;
 - que le changelog correspond au contenu publié.
 

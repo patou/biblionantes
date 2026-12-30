@@ -25,6 +25,11 @@ jobs:
         with:
           flutter-version: '3.50.1'
           channel: stable
+      - name: Retrieve Release Version
+        id: versionstep
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | cut -d ' ' -f2)
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build
         run: |
           flutter pub get
@@ -35,14 +40,15 @@ jobs:
         run: flutter build apk
       - name: Build appbundle
         run: flutter build appbundle
-      - name: Retrieve Release Version
-        id: versionstep
+      - name: Rename release artifacts
         run: |
-          VERSION=$(more pubspec.yaml | grep version: | cut -d ' ' -f2)
-          echo "::set-output name=VERSION::$VERSION"
-      - name: Upload the APK onto Github
+          mv build/app/outputs/flutter-apk/app-release.apk \
+            "build/app/outputs/flutter-apk/biblionantes-${{ steps.versionstep.outputs.VERSION }}.apk"
+          mv build/app/outputs/bundle/release/app-release.aab \
+            "build/app/outputs/bundle/release/biblionantes-${{ steps.versionstep.outputs.VERSION }}.aab"
+      - name: Publish release artifacts
         uses: ncipollo/release-action@v1
         with:
-          artifacts: 'build/app/outputs/flutter-apk/*.apk,build/app/outputs/bundle/release/*.aab'
+          artifacts: 'build/app/outputs/flutter-apk/biblionantes-*.apk,build/app/outputs/bundle/release/biblionantes-*.aab'
           token: ${{ secrets.GITHUB_TOKEN }}
           tag: ${{ steps.versionstep.outputs.VERSION }}
