@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 1.5.1
+
+* Isolation des sessions pour chaque carte de bibliothèque.
+* Séparation des transports réseau publics et liés aux cartes.
+* Correction de l'interconnexion avec la nouvelle API de la bibliothèque.
+* Corrections de l'affichage et de la saisie du compte.
+* Amélioration de la gestion des emprunts et réservations.
+
 ## Version 1.5.0
 
 * Réactivation de l'utilisation de l'application qui ne fonctionnait plus suite à un changement dans l'API
